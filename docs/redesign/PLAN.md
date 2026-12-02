@@ -77,7 +77,7 @@ Planning baseline: the existing test runner executed 58 tests in the current che
 
 ## Implementation record
 
-The homepage, catalogue, three product pages and Journal index are implemented on `feat/redesign-retheme`. The shared header and footer retain every Onchain destination, documentation, both partner contacts, the localized support URL and the website privacy and terms pages. The footer base bar also carries the two PeerPush badges for Sound Flipper and Nemesis Go, hot-linked from peerpush.com.
+The homepage, catalogue, three product pages and Journal index are implemented on `feat/redesign-retheme`. The shared header and footer retain every Onchain destination, documentation, both partner contacts, the localized support URL and the website privacy and terms pages. The footer base bar carries no badges. The Sound Flipper product page ends with a small, muted "Listed on PeerPush" link to `https://peerpush.com/p/sound-flipper`, seeded into the static HTML so the listing is verifiable without JavaScript.
 
 The publishable media is under `public/img/redesign/`. Published Google Play captures supplied the golden Go board and the three Resize & Compress UI views. The Sound Flipper converter and editor came from the copied workspace captures and were visually cross-checked against Google Play. The game’s forest, the site’s flame and the Image Fit demo photograph came from their original workspaces. The waveform is original decorative artwork. The before/after example uses 960×640 and 320×214 WebP files, at 75,952 and 10,390 bytes respectively. The four 1200×630 share images use the same media.
 

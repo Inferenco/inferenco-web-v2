@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Plugin } from "vite";
+import { peerpushListing } from "../data/peerpushListings";
 import {
   canonicalPath,
   defaultShareImage,
@@ -23,6 +24,28 @@ type PosterPage = {
   blogs: PublishedArticle[];
   pagination: { pages: number };
 };
+
+const ROOT_CONTAINER = '<div id="root"></div>';
+
+function productSlug(path: string | null): string | null {
+  const match = path ? /^\/games-and-apps\/([^/]+)\/$/.exec(path) : null;
+  return match ? match[1] : null;
+}
+
+/** The static "Listed on PeerPush" anchor for a listed product page. */
+function listingSeed(path: string | null): string {
+  const slug = productSlug(path);
+  const href = slug ? peerpushListing(slug) : undefined;
+  if (!href) return "";
+
+  return renderToStaticMarkup(
+    createElement("div", { className: "studio-container studio-listing", "data-peerpush-listing": "" },
+      createElement("p", null,
+        createElement("a", { href, target: "_blank", rel: "noopener" }, "Listed on PeerPush"),
+      ),
+    ),
+  );
+}
 
 function articleImage(baseUrl: string, image: string | null | undefined): string | undefined {
   if (!image) return undefined;
@@ -149,7 +172,14 @@ export function sitePages(apiUrl: string, legalPaths: readonly string[]): Plugin
         const routes = new Map([...Object.entries(siteMetadata), ...articles]);
 
         for (const [path, metadata] of routes) {
-          const source = renderDocument(template, metadata, path);
+          let source = renderDocument(template, metadata, path);
+          const seed = listingSeed(path);
+          if (seed) {
+            if (!source.includes(ROOT_CONTAINER)) {
+              this.error("Built app shell is missing the #root container");
+            }
+            source = source.replace(ROOT_CONTAINER, () => `<div id="root">${seed}</div>`);
+          }
           if (path === "/") index.source = source;
           else this.emitFile({ type: "asset", fileName: `${path.slice(1)}index.html`, source });
         }

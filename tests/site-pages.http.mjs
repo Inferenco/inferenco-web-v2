@@ -155,3 +155,67 @@ test("existing redirects and verification files remain available while missing r
     assert.equal((await fetch(origin + path)).status, 200, path);
   }
 });
+
+async function raw(path) {
+  const response = await fetch(origin + path);
+  assert.equal(response.status, 200, path);
+  return response.text();
+}
+
+test("the PeerPush listings are crawlable on the product pages and absent everywhere else", async () => {
+  for (const slug of ["sound-flipper", "nemesis-go"]) {
+    const dom = await html(`/games-and-apps/${slug}/`);
+    try {
+      const { document } = dom.window;
+      const anchors = [...document.querySelectorAll(`a[href="https://peerpush.com/p/${slug}"]`)];
+      assert.equal(anchors.length, 1, `expected exactly one PeerPush anchor for ${slug}`);
+      const anchor = anchors[0];
+      assert.equal(anchor.textContent.trim(), "Listed on PeerPush");
+      assert.equal(anchor.getAttribute("target"), "_blank");
+      assert.equal(anchor.getAttribute("rel"), "noopener");
+      assert.equal(anchor.hasAttribute("hidden"), false);
+      assert.equal(anchor.getAttribute("style"), null);
+      for (let node = anchor; node; node = node.parentElement) {
+        assert.equal(node.hasAttribute("hidden"), false, "the anchor must not be hidden");
+        assert.equal(node.getAttribute("aria-hidden"), null, "the anchor must not be aria-hidden");
+      }
+
+      const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => href && href.startsWith("/"));
+      assert.ok(stylesheets.length > 0, "the page must ship a local stylesheet");
+      for (const href of stylesheets) {
+        const css = await (await fetch(origin + href)).text();
+        assert.doesNotMatch(
+          css,
+          /\.studio-listing[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/,
+          href,
+        );
+      }
+    } finally {
+      dom.window.close();
+    }
+  }
+
+  for (const path of [
+    "/",
+    "/games-and-apps/",
+    "/games-and-apps/resize-and-compress/",
+    "/docs/",
+    "/blogs/",
+  ]) {
+    const page = await html(path);
+    try {
+      assert.equal(
+        page.window.document.querySelectorAll('a[href*="peerpush.com"]').length,
+        0,
+        path,
+      );
+    } finally {
+      page.window.close();
+    }
+    const source = await raw(path);
+    assert.doesNotMatch(source, /peerpush/i, path);
+    assert.doesNotMatch(source, /badge\.png/, path);
+  }
+});

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { ProductCard, ProductImage, ProductPlatforms } from "../components/ProductShowcase";
+import PeerPushListing from "../components/PeerPushListing";
 import { StudioHandset } from "../components/StudioHandset";
 import { cataloguePath, productKeys, productPresentation, type ProductKey } from "../data/productPresentation";
 import { currentLocaleTag, nemesisLegalUrl, supportUrl } from "../i18n";
@@ -112,6 +113,8 @@ export default function MediaProduct({ product }: { product: ProductKey }) {
           {productKeys.filter((key) => key !== product).map((key) => <ProductCard key={key} product={key} compact />)}
         </div>
       </section>
+
+      <PeerPushListing slug={productPresentation[product].slug} />
     </div>
   );
 }

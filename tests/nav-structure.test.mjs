@@ -84,22 +84,10 @@ test("the shared footer links to the website policies and Nemesis Go links to it
   assert.match(mediaProduct, /href=\{nemesisLegalUrl\("terms"\)\}/);
 });
 
-test("the shared footer carries the two PeerPush badges", () => {
-  const badges = layout.match(/<div className="studio-footer-badges">([\s\S]*?)<\/div>/)?.[1];
-  assert.ok(badges);
-  for (const slug of ["sound-flipper", "nemesis-go"]) {
-    assert.ok(
-      badges.includes(
-        `<a href="https://peerpush.com/p/${slug}" target="_blank" rel="noopener noreferrer">`,
-      ),
-      "missing PeerPush anchor for " + slug
-    );
-    assert.ok(
-      badges.includes(`src="https://peerpush.com/p/${slug}/badge.png"`),
-      "missing PeerPush badge image for " + slug
-    );
-  }
-  assert.match(badges, /alt="Sound Flipper on PeerPush"/);
-  assert.match(badges, /alt="Nemesis Go on PeerPush"/);
-  assert.match(styles, /\.studio-footer-badges \{/);
+test("the shared footer carries no PeerPush badge", () => {
+  assert.doesNotMatch(layout, /peerpush/i);
+  assert.doesNotMatch(styles, /studio-footer-badges/);
+  const base = layout.match(/<div className="studio-footer-base">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(base);
+  assert.doesNotMatch(base, /<img|<div/i);
 });
