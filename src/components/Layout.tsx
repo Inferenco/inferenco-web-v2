@@ -167,6 +167,14 @@ function StudioFooter() {
       </div>
       <div className="studio-footer-base">
         <p>{t("footer.copyright")}</p>
+        <div className="studio-footer-badges">
+          <a href="https://peerpush.com/p/sound-flipper" target="_blank" rel="noopener noreferrer">
+            <img src="https://peerpush.com/p/sound-flipper/badge.png" alt="Sound Flipper on PeerPush" width="230" height="65" loading="lazy" decoding="async" />
+          </a>
+          <a href="https://peerpush.com/p/nemesis-go" target="_blank" rel="noopener noreferrer">
+            <img src="https://peerpush.com/p/nemesis-go/badge.png" alt="Nemesis Go on PeerPush" width="230" height="65" loading="lazy" decoding="async" />
+          </a>
+        </div>
         <ul>
           {socialLinks.map(({ label, href }) => (
             <li key={label}>
