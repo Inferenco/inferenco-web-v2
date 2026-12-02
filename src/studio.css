@@ -113,6 +113,22 @@ html.light .studio-page {
 .studio-page .studio-platforms li + li::before { content: "·"; margin-inline-end: .65rem; }
 .studio-platform-note { color: var(--studio-muted); font-size: .9rem; flex-basis: 100%; }
 
+/* Small, muted "Listed on PeerPush" note at the foot of a product page. */
+.studio-listing {
+  padding-block: 0 clamp(1.25rem, 2.5vw, 2.25rem);
+  color: var(--studio-muted);
+  font-size: .85rem;
+}
+.studio-listing a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.studio-listing a:hover,
+.studio-listing a:focus-visible {
+  color: var(--studio-accent);
+}
+
 .studio-product-intro { display: grid; gap: clamp(.7rem, 1.45vw, 1.35rem); }
 
 .studio-handset { display: block; min-inline-size: 0; }

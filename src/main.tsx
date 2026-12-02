@@ -4,6 +4,11 @@ import { initI18n } from './i18n'
 import './index.css'
 import App from './App.tsx'
 
+// The static build seeds a crawlable PeerPush link into the HTML of mapped
+// product pages. The app renders its own copy of that link, so drop the seed
+// before the first paint.
+document.querySelectorAll('[data-peerpush-listing]').forEach((node) => node.remove())
+
 // Await i18next before the first render: the English catalogue is eager and
 // any detected non-English catalogue is loaded here, so the first paint is
 // already localized and no translation key flashes.

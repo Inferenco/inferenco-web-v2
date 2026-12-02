@@ -83,3 +83,11 @@ test("the shared footer links to the website policies and Nemesis Go links to it
   assert.match(mediaProduct, /href=\{nemesisLegalUrl\("privacy"\)\}/);
   assert.match(mediaProduct, /href=\{nemesisLegalUrl\("terms"\)\}/);
 });
+
+test("the shared footer carries no PeerPush badge", () => {
+  assert.doesNotMatch(layout, /peerpush/i);
+  assert.doesNotMatch(styles, /studio-footer-badges/);
+  const base = layout.match(/<div className="studio-footer-base">([\s\S]*?)<\/div>/)?.[1];
+  assert.ok(base);
+  assert.doesNotMatch(base, /<img|<div/i);
+});
