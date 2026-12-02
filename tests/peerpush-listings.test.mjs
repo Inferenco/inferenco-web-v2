@@ -61,6 +61,25 @@ test("the shared chrome carries no PeerPush markup", () => {
   assert.doesNotMatch(chrome, /peerpush/i);
 });
 
+test("the listing styles set the small muted size on the paragraph in both themes", () => {
+  const studio = readFileSync("src/studio.css", "utf8");
+  assert.match(
+    studio,
+    /^\.studio-listing p \{[^}]*font-size: \.85rem;[^}]*color: var\(--studio-muted\);[^}]*\}/m,
+    "the listing paragraph must carry its own small muted typography",
+  );
+  assert.match(
+    studio,
+    /^html\.light \.studio-listing p \{[^}]*color: var\(--studio-muted\);[^}]*\}/m,
+    "the light theme override must beat the global html.light p rule",
+  );
+  assert.match(
+    studio,
+    /^\.studio-listing a \{[^}]*color: inherit;[^}]*\}/m,
+    "the anchor must inherit the muted colour of the paragraph",
+  );
+});
+
 test("no locale catalogue carries the PeerPush listing text", () => {
   assert.equal(localeFiles.length, 14);
   for (const name of localeFiles) {

@@ -119,6 +119,16 @@ html.light .studio-page {
   color: var(--studio-muted);
   font-size: .85rem;
 }
+/* The global p typography in index.css is (0,0,1) and html.light p is (0,1,2),
+   so the size and the muted colour have to be set on the paragraph itself. */
+.studio-listing p {
+  margin: 0;
+  font-size: .85rem;
+  color: var(--studio-muted);
+}
+html.light .studio-listing p {
+  color: var(--studio-muted);
+}
 .studio-listing a {
   color: inherit;
   text-decoration: underline;
