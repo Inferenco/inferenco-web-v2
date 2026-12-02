@@ -11,15 +11,20 @@ const presentation = readFileSync("src/data/productPresentation.ts", "utf8");
 
 const localeFiles = readdirSync("src/i18n/locales").filter((name) => name.endsWith(".json"));
 
-test("the PeerPush map holds only the verified Sound Flipper listing", () => {
+test("the PeerPush map holds exactly the two verified product listings", () => {
   const map = listings.match(/PEERPUSH_LISTINGS: Record<string, string> = \{([\s\S]*?)\n\};/)?.[1];
   assert.ok(map);
   const entries = [...map.matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map((match) => match.slice(1));
-  assert.deepEqual(entries, [["sound-flipper", "https://peerpush.com/p/sound-flipper"]]);
+  assert.deepEqual(entries, [
+    ["nemesis-go", "https://peerpush.com/p/nemesis-go"],
+    ["sound-flipper", "https://peerpush.com/p/sound-flipper"],
+  ]);
 
-  const url = entries[0][1];
-  assert.doesNotMatch(url, /\?/);
-  assert.doesNotMatch(url, /\/$/);
+  for (const [, url] of entries) {
+    assert.doesNotMatch(url, /\?/);
+    assert.doesNotMatch(url, /\/$/);
+  }
+  assert.doesNotMatch(listings, /resize-and-compress/);
   assert.match(listings, /export function peerpushListing\(slug: string\): string \| undefined \{/);
   assert.match(listings, /return PEERPUSH_LISTINGS\[slug\];/);
 });

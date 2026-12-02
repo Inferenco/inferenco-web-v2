@@ -5,6 +5,7 @@
 // keyed by the public product slug used by /games-and-apps/<slug>, not by the
 // product key and not by the in-page anchor.
 export const PEERPUSH_LISTINGS: Record<string, string> = {
+  "nemesis-go": "https://peerpush.com/p/nemesis-go",
   "sound-flipper": "https://peerpush.com/p/sound-flipper",
 };
 

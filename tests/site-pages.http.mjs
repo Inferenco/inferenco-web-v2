@@ -162,43 +162,44 @@ async function raw(path) {
   return response.text();
 }
 
-test("the PeerPush listing is crawlable on the product page and absent everywhere else", async () => {
-  const dom = await html("/games-and-apps/sound-flipper/");
-  try {
-    const { document } = dom.window;
-    const anchors = [...document.querySelectorAll('a[href="https://peerpush.com/p/sound-flipper"]')];
-    assert.equal(anchors.length, 1, "expected exactly one PeerPush anchor");
-    const anchor = anchors[0];
-    assert.equal(anchor.textContent.trim(), "Listed on PeerPush");
-    assert.equal(anchor.getAttribute("target"), "_blank");
-    assert.equal(anchor.getAttribute("rel"), "noopener");
-    assert.equal(anchor.hasAttribute("hidden"), false);
-    assert.equal(anchor.getAttribute("style"), null);
-    for (let node = anchor; node; node = node.parentElement) {
-      assert.equal(node.hasAttribute("hidden"), false, "the anchor must not be hidden");
-      assert.equal(node.getAttribute("aria-hidden"), null, "the anchor must not be aria-hidden");
-    }
+test("the PeerPush listings are crawlable on the product pages and absent everywhere else", async () => {
+  for (const slug of ["sound-flipper", "nemesis-go"]) {
+    const dom = await html(`/games-and-apps/${slug}/`);
+    try {
+      const { document } = dom.window;
+      const anchors = [...document.querySelectorAll(`a[href="https://peerpush.com/p/${slug}"]`)];
+      assert.equal(anchors.length, 1, `expected exactly one PeerPush anchor for ${slug}`);
+      const anchor = anchors[0];
+      assert.equal(anchor.textContent.trim(), "Listed on PeerPush");
+      assert.equal(anchor.getAttribute("target"), "_blank");
+      assert.equal(anchor.getAttribute("rel"), "noopener");
+      assert.equal(anchor.hasAttribute("hidden"), false);
+      assert.equal(anchor.getAttribute("style"), null);
+      for (let node = anchor; node; node = node.parentElement) {
+        assert.equal(node.hasAttribute("hidden"), false, "the anchor must not be hidden");
+        assert.equal(node.getAttribute("aria-hidden"), null, "the anchor must not be aria-hidden");
+      }
 
-    const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
-      .map((link) => link.getAttribute("href"))
-      .filter((href) => href && href.startsWith("/"));
-    assert.ok(stylesheets.length > 0, "the page must ship a local stylesheet");
-    for (const href of stylesheets) {
-      const css = await (await fetch(origin + href)).text();
-      assert.doesNotMatch(
-        css,
-        /\.studio-listing[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/,
-        href,
-      );
+      const stylesheets = [...document.querySelectorAll('link[rel="stylesheet"]')]
+        .map((link) => link.getAttribute("href"))
+        .filter((href) => href && href.startsWith("/"));
+      assert.ok(stylesheets.length > 0, "the page must ship a local stylesheet");
+      for (const href of stylesheets) {
+        const css = await (await fetch(origin + href)).text();
+        assert.doesNotMatch(
+          css,
+          /\.studio-listing[^{]*\{[^}]*(display:\s*none|visibility:\s*hidden|opacity:\s*0)/,
+          href,
+        );
+      }
+    } finally {
+      dom.window.close();
     }
-  } finally {
-    dom.window.close();
   }
 
   for (const path of [
     "/",
     "/games-and-apps/",
-    "/games-and-apps/nemesis-go/",
     "/games-and-apps/resize-and-compress/",
     "/docs/",
     "/blogs/",
