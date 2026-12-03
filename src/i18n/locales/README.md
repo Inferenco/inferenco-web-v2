@@ -33,8 +33,11 @@ wrappers so their prose stays left-to-right inside the RTL chrome.
   Native-speaker and professional legal review remain separate from this audit.
 - **December 2026 edit:** `chrome.social` was reduced from six networks to
   five (Bluesky, Threads, YouTube, Pinterest, Facebook — brand names, never
-  translated). The five names are identical in every catalogue and are pinned
-  by `tests/i18n-catalogs.test.mjs`.
+  translated). The five names are identical in every catalogue; Threads,
+  YouTube, Pinterest and Facebook are in the `BRANDS` list of
+  `tests/i18n-catalogs.test.mjs`, which pins them verbatim. The same edit
+  added `chrome.footer.documentation`, the label of the footer's Resources
+  link to `/docs/`.
 - **Never translated:** brand and product names (`Nemesis Go`,
   `Sound Flipper`, `Make My Image Fit`, `Inferenco`, `Infer Desk`,
   `Infer Wallet`, `Infer MCP`, `Infer Connect`, `Infer Ecosystem`), the

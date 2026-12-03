@@ -40,8 +40,18 @@ What changed in December 2026:
   stays reachable from the chrome.
 - The footer social bar is limited to five networks (Bluesky, Threads,
   YouTube, Pinterest, Facebook). The previous Telegram, Fountain, Farcaster,
-  Soclly, Lensforum and Mastodon identity links are gone from the shared
-  chrome; the Telegram links in the docs copy and on the `/infer/` page stay.
+  Soclly and Lensforum entries are gone from the shared chrome, and the
+  Mastodon `rel="me"` link was dropped from `index.html`. The Telegram links
+  in the docs copy and on the `/infer/` page stay.
+- Neither product advertises a web build any more. `sound.web` and
+  `resize.web` are `null` in `src/data/mediaProducts.ts`, so neither product
+  page renders a "Web" platform entry or an "Open web app" action, and the
+  catalogue cards lose the "Web" label. The product meta descriptions were
+  reworded to drop "the web app". This supersedes the web-first wording in
+  the product page art direction table above.
+- Any page can be tagged as internal traffic with `?internal=1`
+  (`src/analytics/internalTraffic.ts`); that marker is an analytics filter
+  and has no effect on the Onchain disclosure.
 
 The rest of this plan — the art direction, the responsive and accessibility
 requirements, the release sequence and the implementation record — is
@@ -51,9 +61,9 @@ unaffected.
 
 | Page | Custom treatment | Product evidence and primary action |
 | --- | --- | --- |
-| Sound Flipper | Near-black navy with cyan-to-violet waveform and a quiet field behind the type. A single phone or unframed screenshot shows the converter. Draw the decorative waveform from project-owned demo audio or use an original vector treatment. Use CSS for glow and a separate device frame if needed. | Show Convert first, then a genuine editing example. Start with **Open Sound Flipper** for web and provide Android and iOS actions separately, subject to launch-time verification. |
+| Sound Flipper | Near-black navy with cyan-to-violet waveform and a quiet field behind the type. A single phone or unframed screenshot shows the converter. Draw the decorative waveform from project-owned demo audio or use an original vector treatment. Use CSS for glow and a separate device frame if needed. | Show Convert first, then a genuine editing example. Provide the Android and iOS actions separately, subject to launch-time verification. **— The web action is superseded, 2026-12.** |
 | Nemesis Go | Blue Hour woodland, diffuse cyan light and warm board colours. Use the real game forest as the background plate. Extend the edges or create separate transparent mist only if crops need it. Make the board recognisable at phone width. | Use a clean real match with a legible board and no transient status. Primary action is Google Play. Preserve the current iOS coming-soon state until the product owner confirms a change. |
-| Image: Resize & Compress | Warm sunrise accent and a strong before/after photo treatment inspired by the mock. Use the actual resize or compression UI with an approved demo photograph. Add a quiet gradient or crop-guide motif if needed. | Show the current workflow and actual inspection or output states. Start with the web app and provide Google Play as a separate action. Confirm public naming before changing existing “Make My Image Fit” copy. |
+| Image: Resize & Compress | Warm sunrise accent and a strong before/after photo treatment inspired by the mock. Use the actual resize or compression UI with an approved demo photograph. Add a quiet gradient or crop-guide motif if needed. | Show the current workflow and actual inspection or output states. Provide Google Play as the primary action. Confirm public naming before changing existing “Make My Image Fit” copy. **— The web action is superseded, 2026-12.** |
 
 Build the theme around shared semantic tokens for canvas, surface, text, muted text, accent, focus and borders, with product overrides scoped to product pages. Preserve saved light/dark preferences and system defaults. Keep the homepage flame and overall typography consistent. Use art to support the page rather than asking visitors to read labels or platform badges rendered into artwork.
 
@@ -109,7 +119,7 @@ Planning baseline: the existing test runner executed 58 tests in the current che
 
 ## Implementation record
 
-The homepage, catalogue, three product pages and Journal index are implemented on `feat/redesign-retheme`. The shared header and footer retain every Onchain destination, documentation, both partner contacts, the localized support URL and the website privacy and terms pages. **— Updated 2026-12: the Onchain destinations are no longer disclosed in the header or the footer; see "Superseded — Onchain navigation" above.** The footer base bar carries no badges. The Sound Flipper product page ends with a small, muted "Listed on PeerPush" link to `https://peerpush.com/p/sound-flipper`, seeded into the static HTML so the listing is verifiable without JavaScript.
+The homepage, catalogue, three product pages and Journal index are implemented on `feat/redesign-retheme`. The shared header and footer retain every Onchain destination, documentation, both partner contacts, the localized support URL and the website privacy and terms pages. **— Updated 2026-12: the Onchain destinations are no longer disclosed in the header or the footer; see "Superseded — Onchain navigation" above.** The footer base bar carries no badges. The Nemesis Go and Sound Flipper product pages end with a small, muted "Listed on PeerPush" link to `https://peerpush.com/p/nemesis-go` and `https://peerpush.com/p/sound-flipper`, seeded into the static HTML so the listing is verifiable without JavaScript.
 
 The publishable media is under `public/img/redesign/`. Published Google Play captures supplied the golden Go board and the three Resize & Compress UI views. The Sound Flipper converter and editor came from the copied workspace captures and were visually cross-checked against Google Play. The game’s forest, the site’s flame and the Image Fit demo photograph came from their original workspaces. The waveform is original decorative artwork. The before/after example uses 960×640 and 320×214 WebP files, at 75,952 and 10,390 bytes respectively. The four 1200×630 share images use the same media.
 
