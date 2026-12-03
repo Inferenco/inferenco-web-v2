@@ -23,19 +23,24 @@ wrappers so their prose stays left-to-right inside the RTL chrome.
 ## Provenance — IMPORTANT
 
 - **Source:** every file here was produced by machine-translating
-  `en.json` (221 leaf keys across the `chrome`, `home`, `media` and `blog`
+  `en.json` (260 leaf keys across the `chrome`, `home`, `media` and `blog`
   namespaces) on **2026-11-22**. They are fresh site catalogues; they are not
   derived from the Nemesis Go app's own 631-key catalogues.
-- **Editorial audit, 2026-11-23:** compared all 309 English strings, counting
+- **Editorial audit, 2026-11-23:** compared all 308 English strings, counting
   list entries individually, against the 13 current locale catalogues. The
   review also covered localized support and Nemesis Go policy pages. It
   corrected meaning and phrasing, including consent and subscription terms.
   Native-speaker and professional legal review remain separate from this audit.
+- **December 2026 edit:** `chrome.social` was reduced from six networks to
+  five (Bluesky, Threads, YouTube, Pinterest, Facebook — brand names, never
+  translated). The five names are identical in every catalogue and are pinned
+  by `tests/i18n-catalogs.test.mjs`.
 - **Never translated:** brand and product names (`Nemesis Go`,
   `Sound Flipper`, `Make My Image Fit`, `Inferenco`, `Infer Desk`,
   `Infer Wallet`, `Infer MCP`, `Infer Connect`, `Infer Ecosystem`), the
-  `Onchain` group label, store names (`Google Play`, `App Store`), and
-  technical terms (`Cedra`, `AIP-62`, `MCP`, `dApp`, `Web3`, `DeFi`,
+  `Onchain` group label, store names (`Google Play`, `App Store`), social
+  network names (`Bluesky`, `Threads`, `YouTube`, `Pinterest`, `Facebook`),
+  and technical terms (`Cedra`, `AIP-62`, `MCP`, `dApp`, `Web3`, `DeFi`,
   `9×9 Go`). `tests/i18n-catalogs.test.mjs` enforces this.
 - **Not localised on purpose:** the onchain product pages (`/infer`,
   `/infer-wallet`, `/infer-desk`, `/infer-mcp`), everything under `/docs`, and

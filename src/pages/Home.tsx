@@ -5,15 +5,6 @@ import { StudioHandset } from "../components/StudioHandset";
 import "./studio-home.css";
 import { cataloguePath, productPresentation } from "../data/productPresentation";
 
-const onchainLinks = [
-  { name: "Infer Desk", path: "/infer-desk/" },
-  { name: "Infer Wallet", path: "/infer-wallet/" },
-  { name: "Infer MCP", path: "/infer-mcp/" },
-  { name: "Infer Connect", path: "/docs/#infer-connect-introduction" },
-  { name: "Infer Ecosystem", path: "https://app.inferenco.com" },
-  { name: "Infer Bot", path: "/infer/" },
-];
-
 export default function Home() {
   const { t } = useTranslation("home");
   const { t: media } = useTranslation("media");
@@ -65,20 +56,6 @@ export default function Home() {
             {t("nav.blogs", { ns: "chrome" })} <span aria-hidden="true">→</span>
           </Link>
         </div>
-      </section>
-
-      <section id="onchain" className="studio-container studio-home-onchain" aria-labelledby="home-onchain">
-        <h2 id="home-onchain">{t("portfolio.divider")}</h2>
-        <ul>
-          {onchainLinks.map(({ name, path }) => (
-            <li key={name}>
-              {path.startsWith("/") ? <Link to={path}><bdi>{name}</bdi></Link> : <a href={path}><bdi>{name}</bdi></a>}
-            </li>
-          ))}
-        </ul>
-        <Link className="studio-arrow-link" to="/docs/">
-          {t("footer.documentation", { ns: "chrome" })} <span aria-hidden="true">→</span>
-        </Link>
       </section>
     </div>
   );

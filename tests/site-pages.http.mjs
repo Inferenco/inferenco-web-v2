@@ -64,13 +64,22 @@ const staticRoutes = new Map([
   ["/infer-mcp/", "Infer MCP | Inferenco"],
 ]);
 
+// Routes that stay reachable but must not be indexed: no canonical URL, no
+// `og:url`, no sitemap entry.
+const NOINDEX_ROUTES = [
+  "/docs/",
+  "/infer/",
+  "/infer-wallet/",
+  "/infer-desk/",
+  "/infer-mcp/",
+];
+
 test("published application pages respond directly with self-canonical metadata", async () => {
   for (const [path, title] of staticRoutes) {
     const dom = await html(path);
     try {
       const { document } = dom.window;
       assert.equal(document.title, title);
-      assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
       assert.equal(document.querySelector('meta[property="og:title"]').content, title);
       assert.ok(document.querySelector('meta[name="description"]').content);
       const image = new URL(document.querySelector('meta[property="og:image"]').content);
@@ -79,9 +88,47 @@ test("published application pages respond directly with self-canonical metadata"
       assert.equal(asset.status, 200, image.pathname);
       assert.match(asset.headers.get("content-type"), /^image\//);
 
+      if (NOINDEX_ROUTES.includes(path)) {
+        assert.equal(document.querySelector('link[rel="canonical"]'), null, path);
+        assert.equal(document.querySelector('meta[property="og:url"]'), null, path);
+      } else {
+        assert.equal(document.querySelector('link[rel="canonical"]').href, site + path);
+        assert.equal(document.querySelector('meta[property="og:url"]').content, site + path);
+      }
+
       const script = document.querySelector('script[type="module"][src]').getAttribute("src");
       assert.match(script, /^\/assets\//);
       assert.equal((await fetch(origin + script, { method: "HEAD" })).status, 200);
+    } finally {
+      dom.window.close();
+    }
+  }
+});
+
+test("the noindexed routes carry noindex,nofollow and keep their social cards", async () => {
+  for (const path of NOINDEX_ROUTES) {
+    const dom = await html(path);
+    try {
+      const { document } = dom.window;
+      const robots = document.querySelector('meta[name="robots"]');
+      assert.ok(robots, path + " must carry a robots meta tag");
+      assert.match(robots.content, /noindex/, path);
+      assert.match(robots.content, /nofollow/, path);
+      assert.equal(document.querySelector('link[rel="canonical"]'), null, path);
+      assert.equal(document.querySelector('meta[property="og:url"]'), null, path);
+      for (const selector of [
+        'meta[property="og:site_name"]',
+        'meta[property="og:type"]',
+        'meta[property="og:title"]',
+        'meta[property="og:description"]',
+        'meta[property="og:image"]',
+        'meta[name="twitter:card"]',
+        'meta[name="twitter:title"]',
+        'meta[name="twitter:description"]',
+        'meta[name="twitter:image"]',
+      ]) {
+        assert.ok(document.querySelector(selector), path + " must keep " + selector);
+      }
     } finally {
       dom.window.close();
     }
@@ -116,7 +163,11 @@ test("the sitemap covers published routes and the robots directive points to it"
       ...staticRoutes.keys(), "/blogs/a-first-article/", "/blogs/a-second-article/",
       "/support/", "/support/ar/", "/privacy/", "/terms/", "/nemesis-go/ar/privacy/",
     ]) {
+      if (NOINDEX_ROUTES.includes(path)) continue;
       assert.ok(urls.includes(site + path), path);
+    }
+    for (const path of NOINDEX_ROUTES) {
+      assert.ok(!urls.includes(site + path), path + " must not be advertised in the sitemap");
     }
     assert.equal(new Set(urls).size, urls.length, "canonical locations are unique");
     for (const missing of ["/utility-apps/", "/404.html", "/app.html", "/nova.html"]) {

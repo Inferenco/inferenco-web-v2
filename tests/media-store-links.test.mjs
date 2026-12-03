@@ -38,11 +38,21 @@ test("the store URLs are pinned verbatim in mediaProducts.ts", () => {
   for (const url of urls) {
     assert.ok(data.includes(url), "mediaProducts.ts must contain " + url);
   }
+});
+
+test("no product advertises a web build", () => {
+  const nemesis = data.slice(data.indexOf("nemesis: {"), data.indexOf("sound: {"));
+  const sound = data.slice(data.indexOf("sound: {"), data.indexOf("resize: {"));
+  const resize = data.slice(data.indexOf("resize: {"));
+
+  assert.match(nemesis, /web:\s*null/, "Nemesis Go must not advertise a web build");
+  assert.match(sound, /web:\s*null/, "Sound Flipper must not advertise a web build");
+  assert.match(resize, /web:\s*null/, "Make My Image Fit must not advertise a web build");
   for (const web of [
     "https://www.soundflipper.com",
     "https://www.resizeandcompress.app",
   ]) {
-    assert.ok(data.includes(web), "mediaProducts.ts must contain " + web);
+    assert.ok(!data.includes(web), "mediaProducts.ts must not contain the web URL " + web);
   }
 });
 

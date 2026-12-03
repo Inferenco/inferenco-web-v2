@@ -21,11 +21,13 @@ function homeCopy(file) {
   return JSON.stringify(catalogue.home ?? {});
 }
 
-test("Home showcases the apps and links every Onchain product", () => {
+test("Home showcases the apps and no longer lists the Onchain products", () => {
   const onchainTargets = ["/infer-desk/", "/infer-wallet/", "/infer-mcp/", "/docs/#infer-connect-introduction", "https://app.inferenco.com", "/infer/"];
   for (const target of onchainTargets) {
-    assert.ok(home.includes('path: "' + target + '"'), "Home.tsx must link to " + target);
+    assert.ok(!home.includes('path: "' + target + '"'), "Home.tsx must not link to " + target);
   }
+  assert.ok(!home.includes('id="onchain"'), "Home.tsx must not render an Onchain section");
+  assert.ok(!home.includes("onchainLinks"), "Home.tsx must not carry an Onchain link list");
   assert.match(home, /to=\{cataloguePath\}/);
   assert.match(home, /to=\{nemesis\.path\}/);
   assert.match(home, /<ProductCard product="sound"/);

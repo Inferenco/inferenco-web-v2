@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { supportUrl } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { canonicalPath, notFoundMetadata, siteMetadata } from "../site/metadata";
+import { features } from "../config/features";
 import "./chrome.css";
 
 const onchainLinks = [
@@ -18,12 +19,11 @@ const onchainLinks = [
 ];
 
 const socialLinks = [
-  { label: "telegram", href: "https://t.me/inferenco" },
   { label: "bluesky", href: "https://bsky.app/profile/inferenco.bsky.social" },
-  { label: "fountain", href: "https://fountain.ink/u/inferenco" },
-  { label: "farcaster", href: "https://farcaster.xyz/inferenco" },
-  { label: "soclly", href: "https://app.soclly.com/u/inferenco" },
-  { label: "lensforum", href: "https://www.lensforum.xyz/communities/0xF9Ae41ad49a5F240B8849Cd5f7c9BdeE6EB4b60a" },
+  { label: "threads", href: "https://www.threads.com/@inferenco" },
+  { label: "youtube", href: "https://www.youtube.com/@inferenco" },
+  { label: "pinterest", href: "https://www.pinterest.com/Inferenco" },
+  { label: "facebook", href: "https://www.facebook.com/inferenco" },
 ];
 
 const flame = "/img/redesign/inferenco-flame.webp";
@@ -78,44 +78,46 @@ function PrimaryNav({ onFollow }: { onFollow?: () => void }) {
       <NavLink to="/games-and-apps/" onClick={follow}>{t("nav.media")}</NavLink>
       <Link to="/#about" onClick={follow}>{t("nav.story")}</Link>
       <NavLink to="/blogs/" onClick={follow}>{t("nav.blogs")}</NavLink>
-      <div
-        className="studio-onchain"
-        ref={disclosure}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-        }}
-        onKeyDown={(event) => {
-          if (event.key === "Escape" && open) {
-            event.preventDefault();
-            setOpen(false);
-            trigger.current?.focus();
-          }
-        }}
-      >
-        <button
-          type="button"
-          ref={trigger}
-          className={onchainIsCurrent ? "studio-onchain-trigger is-current" : "studio-onchain-trigger"}
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-controls={panelId}
+      {features.onchainNav && (
+        <div
+          className="studio-onchain"
+          ref={disclosure}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && open) {
+              event.preventDefault();
+              setOpen(false);
+              trigger.current?.focus();
+            }
+          }}
         >
-          {t("nav.onchain")}<i className="fas fa-chevron-down" aria-hidden="true" />
-        </button>
-        <ul id={panelId} className="studio-onchain-panel" hidden={!open}>
-          {onchainLinks.map(({ label, path, external }) => (
-            <li key={label}>
-              {external ? (
-                <a href={path} target="_blank" rel="noopener noreferrer" onClick={follow}>
-                  <bdi>{t(`products.${label}`)}</bdi>
-                </a>
-              ) : (
-                <Link to={path} onClick={follow}><bdi>{t(`products.${label}`)}</bdi></Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      </div>
+          <button
+            type="button"
+            ref={trigger}
+            className={onchainIsCurrent ? "studio-onchain-trigger is-current" : "studio-onchain-trigger"}
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-controls={panelId}
+          >
+            {t("nav.onchain")}<i className="fas fa-chevron-down" aria-hidden="true" />
+          </button>
+          <ul id={panelId} className="studio-onchain-panel" hidden={!open}>
+            {onchainLinks.map(({ label, path, external }) => (
+              <li key={label}>
+                {external ? (
+                  <a href={path} target="_blank" rel="noopener noreferrer" onClick={follow}>
+                    <bdi>{t(`products.${label}`)}</bdi>
+                  </a>
+                ) : (
+                  <Link to={path} onClick={follow}><bdi>{t(`products.${label}`)}</bdi></Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <a href={supportUrl()} onClick={follow}>{t("footer.support")}</a>
     </nav>
   );
@@ -138,20 +140,23 @@ function StudioFooter() {
           <Link to="/games-and-apps/sound-flipper/"><bdi>{t("footer.soundFlipper")}</bdi></Link>
           <Link to="/games-and-apps/resize-and-compress/"><bdi>{t("footer.imageFit")}</bdi></Link>
         </div>
-        <div className="studio-footer-links">
-          <h2>{t("footer.onchainColumn")}</h2>
-          {onchainLinks.map(({ label, path, external }) =>
-            external ? (
-              <a key={label} href={path} target="_blank" rel="noopener noreferrer">
-                <bdi>{t(`footer.${label}`)}</bdi>
-              </a>
-            ) : (
-              <Link key={label} to={path}><bdi>{t(`footer.${label}`)}</bdi></Link>
-            ),
-          )}
-        </div>
+        {features.onchainNav && (
+          <div className="studio-footer-links">
+            <h2>{t("footer.onchainColumn")}</h2>
+            {onchainLinks.map(({ label, path, external }) =>
+              external ? (
+                <a key={label} href={path} target="_blank" rel="noopener noreferrer">
+                  <bdi>{t(`footer.${label}`)}</bdi>
+                </a>
+              ) : (
+                <Link key={label} to={path}><bdi>{t(`footer.${label}`)}</bdi></Link>
+              ),
+            )}
+          </div>
+        )}
         <div className="studio-footer-links">
           <h2>{t("footer.resourcesColumn")}</h2>
+          <Link to="/docs/">{t("footer.documentation")}</Link>
           <Link to="/blogs/">{t("footer.blog")}</Link>
           <a href={supportUrl()}>{t("footer.support")}</a>
           <a href="/privacy/" hrefLang="en">{t("footer.websitePrivacy")}</a>

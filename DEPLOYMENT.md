@@ -22,7 +22,8 @@ Set the public `VITE_POSTER_API_URL` build variable when testing live blog conte
 
 Verify the domain and static routing from a fresh browser tab. Compare against the release candidate checks in the [redesign plan](docs/redesign/PLAN.md).
 
-- Load the homepage, Apps & Games, each app page, the blog and a published article, Docs and an Onchain product by URL. Each published page should return HTTP 200 at its canonical address. An unknown address should return 404.
+- Load the homepage, Apps & Games, each app page, the blog and a published article by URL. Each published page should return HTTP 200 at its canonical address. An unknown address should return 404.
+- Open Docs and each Onchain product by URL as well. They are no longer public navigation destinations — the Onchain disclosure and the footer Onchain column are behind the `features.onchainNav` flag — but the pages are still published, still return HTTP 200 and still serve their static shell.
 - Check that Docs section links and older Apps & Games links still reach their targets. The `/utility-apps/` redirect preserves the query and fragment.
 - Check `/robots.txt`, `/sitemap.xml`, `/app-ads.txt`, `/downloads.json`, localized support and Nemesis Go policy pages. Verify that a product page’s share image loads and matches its metadata.
 - Open the mobile drawer and a product page in Arabic. Check RTL layout, theme persistence and the appropriate platform links.
