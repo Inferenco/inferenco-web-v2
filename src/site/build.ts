@@ -105,8 +105,15 @@ function renderDocument(template: string, metadata: PageMetadata, path: string |
     meta("description", metadata.description),
     ...forestPreloads,
     ...(url ? [
-      createElement("link", { rel: "canonical", href: url }),
-      og("og:url", url),
+      // A noindexed route keeps its Open Graph and Twitter card set but drops
+      // the canonical link and `og:url`, so no canonical URL is advertised for
+      // a page that must not be indexed.
+      ...(metadata.noindex
+        ? [meta("robots", "noindex,nofollow")]
+        : [
+          createElement("link", { rel: "canonical", href: url }),
+          og("og:url", url),
+        ]),
       og("og:site_name", "Inferenco"),
       og("og:type", metadata.article ? "article" : "website"),
       og("og:title", metadata.title),
@@ -192,7 +199,13 @@ export function sitePages(apiUrl: string, legalPaths: readonly string[]): Plugin
         this.emitFile({
           type: "asset",
           fileName: "sitemap.xml",
-          source: renderSitemap([...routes.keys(), ...legalPaths]),
+          // Noindexed routes stay reachable but are not advertised to crawlers.
+          source: renderSitemap(
+            [...routes]
+              .filter(([, metadata]) => !metadata.noindex)
+              .map(([path]) => path)
+              .concat(legalPaths),
+          ),
         });
       },
     },

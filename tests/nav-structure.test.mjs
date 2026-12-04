@@ -27,6 +27,19 @@ test("desktop and mobile share Apps & Games, Our story, Blogs, Onchain and Suppo
   assert.equal(chrome.nav.onchain, "Onchain");
 });
 
+test("the Onchain disclosure is gated behind the features.onchainNav flag", () => {
+  assert.match(layout, /import \{ features \} from "\.\.\/config\/features"/);
+  assert.match(layout, /\{features\.onchainNav && \(\s*<div\s+className="studio-onchain"/);
+  // The gate lives inside PrimaryNav, so the desktop header and the mobile
+  // drawer share it.
+  const nav = layout.match(/<nav className="studio-nav"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav);
+  assert.match(nav, /\{features\.onchainNav && \(/);
+  // The flag itself is off.
+  const features = readFileSync("src/config/features.ts", "utf8");
+  assert.match(features, /onchainNav:\s*false/);
+});
+
 test("the Onchain disclosure provides all six destinations and Docs", () => {
   const onchain = layout.match(/const onchainLinks = \[([\s\S]*?)\n\];/)?.[1];
   assert.ok(onchain);
@@ -58,6 +71,22 @@ test("the footer links to the catalogue and its three detail pages ahead of Onch
     assert.ok(column.includes('to="' + target + '"'), "missing footer target " + target);
   }
   assert.doesNotMatch(JSON.stringify(chrome), /Enterprise Software Development|IT Solutions/);
+});
+
+test("the footer Onchain column is gated and Resources keeps a Documentation link", () => {
+  assert.match(
+    layout,
+    /\{features\.onchainNav && \(\s*<div className="studio-footer-links">\s*<h2>\{t\("footer\.onchainColumn"\)\}<\/h2>/,
+  );
+  const resourcesStart = layout.indexOf('t("footer.resourcesColumn")');
+  const contactStart = layout.indexOf('t("footer.contactColumn")');
+  assert.ok(resourcesStart >= 0 && contactStart > resourcesStart);
+  const resources = layout.slice(resourcesStart, contactStart);
+  assert.ok(resources.includes('to="/docs/"'), "the Resources column must link to /docs/");
+  assert.ok(
+    resources.includes('t("footer.documentation")'),
+    "the Resources column must use the Documentation label",
+  );
 });
 
 test("narrow layouts expose the dialog trigger in place of desktop navigation", () => {

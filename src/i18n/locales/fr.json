@@ -18,12 +18,11 @@
       "inferConnect": "Infer Connect"
     },
     "social": {
-      "telegram": "Telegram",
-      "fountain": "Fountain",
-      "farcaster": "Farcaster",
-      "soclly": "Soclly",
       "bluesky": "Bluesky",
-      "lensforum": "Lensforum"
+      "threads": "Threads",
+      "youtube": "YouTube",
+      "pinterest": "Pinterest",
+      "facebook": "Facebook"
     },
     "aria": {
       "joinOn": "Suivez Inferenco sur {{provider}}",

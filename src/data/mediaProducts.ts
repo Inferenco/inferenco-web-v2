@@ -6,6 +6,10 @@
 // listing yet (rendered as a note, never a link), and Make My Image Fit
 // has no iOS app at all (`null`), so neither state may ever render an
 // apps.apple.com link.
+//
+// `web: null` is the third deliberate state: the product has no public web
+// build, so the catalogue and the product page render no "Web" platform
+// entry and no "Open web app" action for it.
 export interface MediaProduct {
   readonly name: string;
   readonly android: string | null;
@@ -30,12 +34,12 @@ export const mediaProducts = {
     name: "Sound Flipper",
     android: "https://play.google.com/store/apps/details?id=com.soundflipper.app",
     ios: "https://apps.apple.com/app/sound-flipper/id6830835335",
-    web: "https://www.soundflipper.com",
+    web: null,
   },
   resize: {
     name: "Image: Resize & Compress",
     android: "https://play.google.com/store/apps/details?id=com.inferenco.imagefit",
     ios: null,
-    web: "https://www.resizeandcompress.app",
+    web: null,
   },
 } as const satisfies Record<string, MediaProduct>;

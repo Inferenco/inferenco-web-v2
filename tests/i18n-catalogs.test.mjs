@@ -53,6 +53,10 @@ const BRANDS = [
   "Onchain",
   "Google Play",
   "App Store",
+  "Threads",
+  "YouTube",
+  "Pinterest",
+  "Facebook",
 ];
 
 function catalogue(code) {
