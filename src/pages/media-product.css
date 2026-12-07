@@ -53,7 +53,11 @@
   max-inline-size: 100%;
   text-wrap: balance;
 }
-.studio-detail--sound .product-campaign-copy h1 { letter-spacing: -.068em; }
+.studio-detail--sound .product-campaign-copy { container-type: inline-size; }
+.studio-detail--sound .product-campaign-copy .product-title h1 {
+  font-size: clamp(2rem, 14cqi, 5.5rem);
+  letter-spacing: -.068em;
+}
 .studio-detail--resize .product-campaign-copy h1 { max-inline-size: 12ch; }
 .product-campaign-copy .studio-actions { margin-block-start: .5rem; gap: .35rem .9rem; }
 .product-campaign-copy :is(.studio-actions, .studio-actions li, a),
