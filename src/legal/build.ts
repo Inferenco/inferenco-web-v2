@@ -1,3 +1,4 @@
+import { productIcon, productPresentation } from "../data/productPresentation";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
@@ -169,7 +170,15 @@ function renderPage(template: string, root: string, page: LegalPage) {
   const title = /^# (.+)/.exec(markdown)?.[1];
   if (!title) throw new Error(`Missing legal page title in ${page.source}`);
 
+  const icon = page.path.startsWith("/nemesis-go/") ? productIcon(productPresentation.nemesis.slug) : null;
   return template
+    .replace("<!-- legal:favicon -->", () =>
+      renderToStaticMarkup(createElement("link", { rel: "icon", href: icon ?? "/favicon.ico" })),
+    )
+    .replace("<!-- legal:app-icon -->", () => icon
+      ? renderToStaticMarkup(createElement("img", { src: icon, alt: "", width: 64, height: 64 }))
+      : "",
+    )
     // EN emits lang="en", which is the template's own value: a no-op that keeps
     // the English output byte-identical. Arabic (site-only D3 reversal) adds
     // dir="rtl"; the match excludes the closing '>' so the template's

@@ -50,3 +50,12 @@ export const productPresentation = {
     ],
   },
 } satisfies Record<ProductKey, ProductPresentation>;
+
+export function productIcon(slug: string) {
+  return `/img/app-icons/${slug}.webp`;
+}
+
+export function pageFavicon(path: string | null) {
+  const product = Object.values(productPresentation).find((entry) => entry.path === path);
+  return product ? productIcon(product.slug) : "/favicon.ico";
+}

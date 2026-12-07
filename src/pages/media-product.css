@@ -39,6 +39,17 @@
   color: #d1dae5;
   font-size: .91rem;
 }
+.product-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(.6rem, 2vw, 1rem);
+}
+.product-title img {
+  width: clamp(2.5rem, 5vw, 4rem);
+  height: auto;
+  flex: none;
+  border-radius: 20%;
+}
 .product-campaign-copy h1 {
   max-inline-size: 100%;
   text-wrap: balance;

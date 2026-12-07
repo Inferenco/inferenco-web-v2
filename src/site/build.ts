@@ -1,3 +1,4 @@
+import { pageFavicon } from "../data/productPresentation";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
@@ -135,6 +136,7 @@ function renderDocument(template: string, metadata: PageMetadata, path: string |
   ));
 
   return template
+    .replace('href="/favicon.ico"', () => `href="${pageFavicon(path)}"`)
     .replace("<title>Inferenco</title>", () => head)
     .replace("</body>", () => `  ${fallback}\n  </body>`);
 }
