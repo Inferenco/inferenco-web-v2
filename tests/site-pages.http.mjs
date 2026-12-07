@@ -270,3 +270,15 @@ test("the PeerPush listings are crawlable on the product pages and absent everyw
     assert.doesNotMatch(source, /badge\.png/, path);
   }
 });
+
+test("product documents serve their own favicon and home serves the studio favicon", async () => {
+  for (const slug of ["nemesis-go", "sound-flipper", "resize-and-compress", null]) {
+    const dom = await html(slug ? `/games-and-apps/${slug}/` : "/");
+    try {
+      const icon = dom.window.document.querySelector('link[rel="icon"]').getAttribute("href");
+      assert.equal(icon, slug ? `/img/app-icons/${slug}.webp` : "/favicon.ico");
+    } finally {
+      dom.window.close();
+    }
+  }
+});

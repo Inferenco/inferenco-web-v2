@@ -51,6 +51,8 @@ for (const { path, title, copy, related } of pages) {
         const article = document.querySelector("main article");
 
         assert.equal(document.title, title);
+        assert.equal(article.querySelector("img").getAttribute("src"), "/img/app-icons/nemesis-go.webp");
+        assert.equal(document.querySelector('link[rel="icon"]').getAttribute("href"), "/img/app-icons/nemesis-go.webp");
         assert.equal(article.querySelector("h1").textContent, title);
         for (const phrase of copy) assert.ok(article.textContent.includes(phrase), phrase);
         assert.ok(article.querySelector('a[href="mailto:singularityshift@inferenco.com"]'));
@@ -96,6 +98,8 @@ for (const lng of locales) {
 
           assert.equal(document.documentElement.getAttribute("lang"), lng, url);
           assert.equal(document.title, sourceTitle(lng, kind));
+          assert.equal(article.querySelector("img").getAttribute("src"), "/img/app-icons/nemesis-go.webp");
+          assert.equal(document.querySelector('link[rel="icon"]').getAttribute("href"), "/img/app-icons/nemesis-go.webp");
           assert.equal(article.querySelector("h1").textContent, sourceTitle(lng, kind));
           assert.equal(
             document.querySelector('link[rel="canonical"]').href,

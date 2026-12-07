@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { supportUrl } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { canonicalPath, notFoundMetadata, siteMetadata } from "../site/metadata";
+import { pageFavicon } from "../data/productPresentation";
 import { features } from "../config/features";
 import "./chrome.css";
 
@@ -245,6 +246,8 @@ export default function Layout() {
 
   useLayoutEffect(() => {
     const pathname = canonicalPath(location.pathname);
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (favicon) favicon.setAttribute("href", pageFavicon(pathname));
     const entry = siteMetadata[pathname];
     if (entry) document.title = entry.title;
     else if (pathname.startsWith("/blogs/")) {

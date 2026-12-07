@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ProductCard, ProductImage, ProductPlatforms } from "../components/ProductShowcase";
 import PeerPushListing from "../components/PeerPushListing";
 import { StudioHandset } from "../components/StudioHandset";
-import { cataloguePath, productKeys, productPresentation, type ProductKey } from "../data/productPresentation";
+import { cataloguePath, productIcon, productKeys, productPresentation, type ProductKey } from "../data/productPresentation";
 import { currentLocaleTag, nemesisLegalUrl, supportUrl } from "../i18n";
 import "./media-product.css";
 
@@ -93,7 +93,10 @@ export default function MediaProduct({ product }: { product: ProductKey }) {
               <span aria-hidden="true">←</span> {t("showcase.collectionTitle")}
             </Link>
             <p className="studio-eyebrow">{t(`showcase.${product}.category`)}</p>
-            <h1><bdi>{name}</bdi></h1>
+            <div className="product-title">
+              <img src={productIcon(productPresentation[product].slug)} width="64" height="64" alt="" />
+              <h1><bdi>{name}</bdi></h1>
+            </div>
             <p className="studio-lede">{t(`showcase.${product}.intro`)}</p>
             <ProductPlatforms product={product} links />
           </div>
