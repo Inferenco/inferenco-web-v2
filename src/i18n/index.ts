@@ -26,7 +26,7 @@ type Catalogue = Record<CatalogueNamespace, NamespaceResources>;
 
 /**
  * English is eager-imported (it is the fallback, so it must always be
- * present). The other 13 are lazy per-locale chunks, resolved through
+ * present). The other 14 are lazy per-locale chunks, resolved through
  * `import.meta.glob` and added to i18next **before** the language change
  * resolves, so a switch never renders a key.
  *
@@ -144,7 +144,7 @@ export function currentLocaleTag(): string {
 
 /**
  * Per-locale Nemesis Go legal URL. EN (and any unknown resolution) uses the
- * canonical unlocalized pair; the 13 other locales use /nemesis-go/<lng>/<doc>/
+ * canonical unlocalized pair; the 14 other locales use /nemesis-go/<lng>/<doc>/
  * emitted by src/legal/build.ts. Relative so it works on dev/preview/prod.
  */
 export function nemesisLegalUrl(doc: "privacy" | "terms"): string {
@@ -158,6 +158,41 @@ export function supportUrl(): string {
   const resolved = i18n.resolvedLanguage ?? i18n.language;
   const lng = isSupportedLanguage(resolved) && resolved !== "en" ? resolved : null;
   return lng ? `/support/${lng}/` : `/support/`;
+}
+
+/**
+ * Locales that get a localized **website** policy pair (`/privacy/`, `/terms/`).
+ *
+ * Deliberately narrower than the Nemesis Go legal pages: only Korean has a
+ * translated website policy, so every other locale keeps the English canonical
+ * pair. `src/legal/build.ts` emits a page per entry here, and
+ * `tests/legal-pages.http.mjs` walks the same list.
+ */
+export const WEBSITE_POLICY_LOCALES = ["ko"] as const;
+
+/**
+ * Per-locale website policy URL. Only the locales in `WEBSITE_POLICY_LOCALES`
+ * have a translated page; everything else (English included) stays on the
+ * canonical `/<doc>/`. Relative so it works on dev/preview/prod.
+ */
+export function websitePolicyUrl(doc: "privacy" | "terms"): string {
+  const resolved = i18n.resolvedLanguage ?? i18n.language;
+  const lng =
+    isSupportedLanguage(resolved) &&
+    (WEBSITE_POLICY_LOCALES as readonly string[]).includes(resolved)
+      ? resolved
+      : null;
+  return lng ? `/${doc}/${lng}/` : `/${doc}/`;
+}
+
+/**
+ * The `hreflang` value for a website policy link: the localized page's own tag
+ * when one exists, otherwise `en` for the canonical English page.
+ */
+export function websitePolicyHrefLang(doc: "privacy" | "terms"): string {
+  const url = websitePolicyUrl(doc);
+  const lng = /^\/(?:privacy|terms)\/([^/]+)\/$/.exec(url)?.[1];
+  return lng && isSupportedLanguage(lng) ? LANGUAGE_TAGS[lng] : "en";
 }
 
 export default i18n;

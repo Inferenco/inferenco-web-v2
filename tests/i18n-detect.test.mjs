@@ -76,8 +76,14 @@ test("the registry ladder maps tags exactly as the app does", () => {
   for (const [tag, expected] of cases) {
     assert.equal(resolveLanguageFromTag(tag), expected, `resolveLanguageFromTag(${tag})`);
   }
+  // Korean is supported since the ko locale landed; an exact `ko` tag resolves
+  // to itself rather than falling through.
+  assert.equal(resolveLanguageFromTag("ko"), "ko");
+  assert.equal(resolveLanguageFromTag("ko-KR"), "ko");
+  assert.equal(matchLanguage("ko-KR"), "ko");
+
   // Unsupported → English, and matchLanguage reports "no match" instead.
-  for (const tag of ["hi", "ko", "vi", "th", "id", "nl", "sv-SE", ""]) {
+  for (const tag of ["hi", "vi", "th", "id", "nl", "sv-SE", ""]) {
     assert.equal(resolveLanguageFromTag(tag), "en", `resolveLanguageFromTag(${tag}) must fall back to en`);
     assert.equal(matchLanguage(tag), null, `matchLanguage(${tag || "<empty>"}) must report no match`);
   }
@@ -96,6 +102,7 @@ test("first visit renders in the browser language, English only as last resort",
     [["zh-HK", "zh-CN"], "zh"],
     [["en-US", "en"], "en"],
     [["kk-KZ"], "kk"],
+    [["ko-KR"], "ko"],
     [["ar-SA"], "ar"],
     [["ja"], "ja"],
     [["ru"], "ru"],
@@ -106,7 +113,7 @@ test("first visit renders in the browser language, English only as last resort",
     [["it-IT"], "it"],
     // An unsupported first preference must fall through to the next one.
     [["hi", "de", "en"], "de"],
-    [["ko", "ja"], "ja"],
+    [["vi", "ja"], "ja"],
     [["vi"], "en"],
   ];
   for (const [languages, expected] of cases) {
@@ -130,8 +137,13 @@ test("an explicit switcher choice takes precedence over browser detection", () =
   assert.equal(LOCALE_STORAGE_KEY, "inferenco.locale");
 });
 
-test("the registry is the 14-locale set the app ships", () => {
+test("the registry is the 15-locale set the site ships", () => {
   assert.deepEqual([...SUPPORTED_LANGUAGES], [
-    "en", "ar", "de", "es", "fr", "it", "ja", "kk", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh",
+    "en", "ar", "de", "es", "fr", "it", "ja", "kk", "ko", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh",
   ]);
+  // The Nemesis Go app registry is still 14 locales and has no `ko`; the site
+  // deliberately leads it. `ko` must sit between `kk` and `pt-BR` so the
+  // app's alphabetical-after-`en` shape survives the addition.
+  assert.ok(SUPPORTED_LANGUAGES.indexOf("ko") > SUPPORTED_LANGUAGES.indexOf("kk"));
+  assert.ok(SUPPORTED_LANGUAGES.indexOf("ko") < SUPPORTED_LANGUAGES.indexOf("pt-BR"));
 });

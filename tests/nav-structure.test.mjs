@@ -105,8 +105,22 @@ test("a skip link and native language control are available from the shared head
 
 
 test("the shared footer links to the website policies and Nemesis Go links to its own policies", () => {
-  assert.match(layout, /href="\/privacy\/"\s+hrefLang="en"[^>]*>\{t\("footer.websitePrivacy"\)\}/);
-  assert.match(layout, /href="\/terms\/"\s+hrefLang="en"[^>]*>\{t\("footer.websiteTerms"\)\}/);
+  // Locale-aware, not hardcoded: the href and hreflang both come from the i18n
+  // helpers so a Korean visitor gets /privacy/ko/ with hrefLang="ko" while
+  // every other locale keeps the English canonical pair.
+  assert.match(
+    layout,
+    /href=\{websitePolicyUrl\("privacy"\)\}\s+hrefLang=\{websitePolicyHrefLang\("privacy"\)\}[^>]*>\{t\("footer\.websitePrivacy"\)\}/,
+  );
+  assert.match(
+    layout,
+    /href=\{websitePolicyUrl\("terms"\)\}\s+hrefLang=\{websitePolicyHrefLang\("terms"\)\}[^>]*>\{t\("footer\.websiteTerms"\)\}/,
+  );
+  // No literal English policy URL may come back, and the links stay plain
+  // <a> elements: the policy pages are static MPA documents, not SPA routes.
+  assert.doesNotMatch(layout, /href="\/(privacy|terms)\/"/);
+  assert.doesNotMatch(layout, /<Link[^>]+websitePolicyUrl/);
+  assert.match(layout, /import \{[^}]*websitePolicyUrl[^}]*\} from "\.\.\/i18n"/);
   assert.doesNotMatch(layout, /nemesisLegalUrl/);
   const mediaProduct = readFileSync("src/pages/MediaProduct.tsx", "utf8");
   assert.match(mediaProduct, /href=\{nemesisLegalUrl\("privacy"\)\}/);

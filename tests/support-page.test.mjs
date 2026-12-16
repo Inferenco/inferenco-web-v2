@@ -6,11 +6,11 @@ import { readFileSync, existsSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const LOCALES = ["ar", "de", "es", "fr", "it", "ja", "kk", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
+const LOCALES = ["ar", "de", "es", "fr", "it", "ja", "kk", "ko", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
 const files = ["src/legal/support.md", ...LOCALES.map((l) => `src/legal/support/${l}.md`)];
 
-test("all 14 support sources exist and start with an H1", () => {
-  assert.equal(files.length, 14);
+test("all 15 support sources exist and start with an H1", () => {
+  assert.equal(files.length, 15);
   for (const f of files) {
     assert.ok(existsSync(f), `${f} is missing`);
     assert.match(readFileSync(f, "utf8"), /^# /, `${f} must start with '# '`);

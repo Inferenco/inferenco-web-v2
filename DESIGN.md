@@ -322,7 +322,6 @@ Large: 1200px and up
 ### Scalability
 - **Component Library**: Expandable design system
 - **Theme Support**: Potential for light theme
-- **Internationalization**: Support for multiple languages
 - **Advanced Interactions**: Enhanced animations and effects
 
 ### Maintenance

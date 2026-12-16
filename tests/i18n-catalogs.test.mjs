@@ -1,5 +1,10 @@
 // Locale catalogue integrity: the registry must match the Nemesis Go app
-// exactly, and all 14 catalogues must be structurally identical.
+// exactly, and all 15 catalogues must be structurally identical.
+//
+// NOTE: the site ships 15 locales while the Nemesis Go app registry is still
+// 14 — `ko` was added site-side first, the same intentional divergence pattern
+// already used for Arabic RTL. See src/i18n/languages.ts and
+// src/i18n/locales/README.md.
 import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -16,6 +21,7 @@ const EXPECTED_ORDER = [
   "it",
   "ja",
   "kk",
+  "ko",
   "pt-BR",
   "pt-PT",
   "ru",
@@ -34,6 +40,7 @@ const EXPECTED_ENDONYMS = {
   it: "Italiano",
   ja: "日本語",
   kk: "Қазақша",
+  ko: "한국어",
   "pt-BR": "Português (Brasil)",
   "pt-PT": "Português (Portugal)",
   ru: "Русский",
@@ -89,7 +96,7 @@ function leaves(value, prefix, out) {
   return out;
 }
 
-test("SUPPORTED_LANGUAGES is the 14-tuple in the app's exact render order", () => {
+test("SUPPORTED_LANGUAGES is the 15-tuple in the app's exact render order", () => {
   const m = registrySource.match(/SUPPORTED_LANGUAGES = \[([\s\S]*?)\] as const/);
   assert.ok(m, "could not find SUPPORTED_LANGUAGES in the registry");
   const codes = [...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]);
@@ -119,7 +126,7 @@ test("every locale file exists and carries exactly the 4 namespaces", () => {
   }
 });
 
-test("key sets are identical across all 14 locales, per namespace", () => {
+test("key sets are identical across all 15 locales, per namespace", () => {
   const reference = catalogue("en");
   for (const ns of NAMESPACES) {
     const expected = flatten(reference[ns], ns, []).sort();

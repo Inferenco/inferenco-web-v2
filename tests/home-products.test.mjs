@@ -60,7 +60,7 @@ test("Home no longer carries consulting or open-source messaging", () => {
     assert.ok(!home.match(b), "Home.tsx must not contain: " + b);
   }
   // And the ban must hold for the copy itself, in every locale.
-  assert.ok(localeFiles.length === 14, "expected 14 locale catalogues, found " + localeFiles.length);
+  assert.ok(localeFiles.length === 15, "expected 15 locale catalogues, found " + localeFiles.length);
   for (const file of localeFiles) {
     const copy = homeCopy(file);
     for (const b of banned) {

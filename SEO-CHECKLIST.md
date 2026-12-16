@@ -78,7 +78,10 @@ The language picker is client-side only. Each indexable route has one
 canonical URL and the chosen language is stored locally, so there are no
 per-language indexable marketing URLs. The localized legal and support pages
 under `/nemesis-go/<lng>/…` and `/support/<lng>/` are separate static
-documents with their own canonical URLs and are listed in the sitemap.
+documents with their own canonical URLs and are listed in the sitemap, as is
+the Korean website policy pair `/privacy/ko/` and `/terms/ko/` — the only
+website-policy localization today, so no `hreflang`/`rel=alternate` cluster is
+published for it.
 
 ## Checks
 
@@ -89,9 +92,11 @@ pnpm run test:routes # asserts canonicals, OG/Twitter cards, the noindex set,
 pnpm run test:legal  # asserts the legal and support documents
 ```
 
-The generated sitemap carries the six indexable site routes plus the two
-website policy pages, the 28 Nemesis Go policy pages and the 14 support
-pages — **50 URLs** before any published blog article is added.
+The generated sitemap carries the six indexable site routes plus the four
+website policy pages (the English pair and the Korean `/privacy/ko/` +
+`/terms/ko/` variants), the 30 Nemesis Go policy pages (the English pair plus
+14 locales) and the 15 support pages (English plus 14 locales) — **55 URLs**
+before any published blog article is added.
 
 ## Out of scope
 

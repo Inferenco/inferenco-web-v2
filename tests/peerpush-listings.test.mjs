@@ -86,7 +86,7 @@ test("the listing styles set the small muted size on the paragraph in both theme
 });
 
 test("no locale catalogue carries the PeerPush listing text", () => {
-  assert.equal(localeFiles.length, 14);
+  assert.equal(localeFiles.length, 15);
   for (const name of localeFiles) {
     const content = readFileSync("src/i18n/locales/" + name, "utf8");
     assert.doesNotMatch(content, /peerpush/i, name);

@@ -32,6 +32,7 @@ const localeTags: Readonly<Record<string, string>> = {
   it: "it",
   ja: "ja",
   kk: "kk",
+  ko: "ko",
   "pt-BR": "pt-BR",
   "pt-PT": "pt-PT",
   ru: "ru",
@@ -49,6 +50,7 @@ const localeLabels: Readonly<Record<string, { privacy: string; terms: string }>>
   it: { privacy: "Informativa sulla privacy", terms: "Condizioni d’uso" },
   ja: { privacy: "プライバシーポリシー", terms: "利用規約" },
   kk: { privacy: "Құпиялық саясаты", terms: "Пайдалану шарттары" },
+  ko: { privacy: "개인정보 처리방침", terms: "이용약관" },
   "pt-BR": { privacy: "Política de Privacidade", terms: "Termos de Uso" },
   "pt-PT": { privacy: "Política de Privacidade", terms: "Termos de Utilização" },
   ru: { privacy: "Политика конфиденциальности", terms: "Условия использования" },
@@ -66,6 +68,7 @@ const relatedNavigation: Readonly<Record<string, { label: string; english: strin
   it: { label: "Pagine correlate", english: " (in inglese)" },
   ja: { label: "関連ページ", english: "（英語）" },
   kk: { label: "Қатысты беттер", english: " (ағылшын тілінде)" },
+  ko: { label: "관련 페이지", english: " (영어로)" },
   "pt-BR": { label: "Páginas relacionadas", english: " (em inglês)" },
   "pt-PT": { label: "Páginas relacionadas", english: " (em inglês)" },
   ru: { label: "Связанные страницы", english: " (на английском)" },
@@ -91,6 +94,7 @@ const supportRelatedLabels: Readonly<Record<string, { apps: string; home: string
   it: { apps: "Giochi e app", home: "Home" },
   ja: { apps: "ゲームとアプリ", home: "ホーム" },
   kk: { apps: "Ойындар мен қолданбалар", home: "Басты бет" },
+  ko: { apps: "게임 및 앱", home: "홈" },
   "pt-BR": { apps: "Jogos e apps", home: "Início" },
   "pt-PT": { apps: "Jogos e aplicações", home: "Início" },
   ru: { apps: "Игры и приложения", home: "Главная" },
@@ -121,15 +125,41 @@ const supportLocalized = Object.entries(localeTags).map(([lng, tag]): LegalPage 
   ],
 }));
 
-const websitePages = documents.map((kind): LegalPage => {
+/**
+ * Locales that get a translated **website** policy pair. Deliberately narrower
+ * than the Nemesis Go legal set: only Korean. Every other site locale keeps the
+ * English canonical `/privacy/` + `/terms/`, because a translated website
+ * policy was only requested for `ko`. `WEBSITE_POLICY_LOCALES` in
+ * `src/i18n/index.ts` mirrors this list and is what the footer links against.
+ *
+ * The paths use the **suffix** shape (`/privacy/ko/`), unlike the Nemesis Go
+ * legal pages (`/nemesis-go/<lng>/privacy/`), because the website policies are
+ * root-level documents — the locale segment has to come after the document.
+ */
+const websiteLocales = ["ko"];
+
+const websitePages: LegalPage[] = documents.flatMap((kind): LegalPage[] => {
   const other = kind === "privacy" ? "terms" : "privacy";
-  return {
+  const english: LegalPage = {
     path: `/${kind}/`,
     source: `src/legal/website/${kind}.md`,
     lang: "en",
     relatedLabel: "Related pages",
     related: [{ path: `/${other}/`, label: labels[other] }],
   };
+
+  const localized = websiteLocales.map((lng): LegalPage => ({
+    path: `/${kind}/${lng}/`,
+    source: `src/legal/website/${lng}/${kind}.md`,
+    lang: localeTags[lng],
+    relatedLabel: relatedNavigation[lng].label,
+    related: [
+      { path: `/${other}/${lng}/`, label: localeLabels[lng][other] },
+      { path: `/${other}/`, label: localeLabels[lng][other] + relatedNavigation[lng].english },
+    ],
+  }));
+
+  return [english, ...localized];
 });
 
 const pages: LegalPage[] = [
