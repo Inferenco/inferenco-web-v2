@@ -1,8 +1,8 @@
 /**
  * The Inferenco site locale registry.
  *
- * The 14 codes, their **render order**, the endonyms and the BCP 47 tags are
- * copied verbatim from the Nemesis Go app registry at
+ * The first 14 codes, their **render order**, the endonyms and the BCP 47 tags
+ * are copied verbatim from the Nemesis Go app registry at
  * `nemesis-go-v3/mobile/src/i18n/languages.ts` (`SUPPORTED_LANGUAGES` :25-40,
  * `LANGUAGE_ENDONYMS` :59-74, `LANGUAGE_TAGS` :146-161). That order is a
  * **cross-repo contract**: the app pins it with an exact ordered `toEqual`
@@ -11,10 +11,20 @@
  * in-app picker renders. A site that sorted this list alphabetically or by
  * market size would diverge from the product.
  *
+ * **Intentional divergence:** the site now ships **15** locales — `ko` was
+ * added after `kk`, keeping the app's alphabetical-after-`en` shape. The
+ * Nemesis Go app registry is still 14 locales and does not carry Korean, so
+ * this is a deliberate site-ahead-of-app divergence, the same pattern already
+ * recorded for Arabic RTL (decision D3 reversed on the site only). The app is
+ * expected to follow with its own `ko` catalogue; until then the site's list
+ * is the superset. `tests/i18n-catalogs.test.mjs` and
+ * `tests/i18n-detect.test.mjs` pin the 15-tuple.
+ *
  * `zh` means **Simplified** Chinese. `ar` renders **RTL on this site** — a
  * deliberate site-only reversal of Nemesis Go decision D3 (the app itself
  * stays LTR). The cross-repo divergence is intentional and documented; the
  * English-only islands (/docs, /infer*) keep static `dir="ltr"` wrappers.
+ * Korean (`ko`) is **LTR** and needs no direction handling.
  */
 export const SUPPORTED_LANGUAGES = [
   "en",
@@ -25,6 +35,7 @@ export const SUPPORTED_LANGUAGES = [
   "it",
   "ja",
   "kk",
+  "ko",
   "pt-BR",
   "pt-PT",
   "ru",
@@ -33,7 +44,7 @@ export const SUPPORTED_LANGUAGES = [
   "zh",
 ] as const;
 
-/** One of the 14 supported locales. */
+/** One of the 15 supported locales. */
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 /**
@@ -51,6 +62,7 @@ export const LANGUAGE_ENDONYMS: Readonly<Record<SupportedLanguage, string>> = {
   it: "Italiano",
   ja: "日本語",
   kk: "Қазақша",
+  ko: "한국어",
   "pt-BR": "Português (Brasil)",
   "pt-PT": "Português (Portugal)",
   ru: "Русский",
@@ -72,6 +84,7 @@ export const LANGUAGE_TAGS: Readonly<Record<SupportedLanguage, string>> = {
   it: "it",
   ja: "ja",
   kk: "kk",
+  ko: "ko",
   "pt-BR": "pt-BR",
   "pt-PT": "pt-PT",
   ru: "ru",
@@ -116,7 +129,7 @@ export function matchLanguage(
 }
 
 /**
- * Resolve a BCP 47 language tag to one of the 14 supported locales.
+ * Resolve a BCP 47 language tag to one of the 15 supported locales.
  *
  * Mirrors the app's ladder (`languages.ts:114-137`) so the site and the app
  * pick the same variant for the same browser: exact tag → language subtag →
@@ -142,7 +155,7 @@ export function resolveLanguageFromTag(
   // 4. Any Chinese variant is Simplified Chinese.
   if (language === "zh") return "zh";
 
-  // 2 (continued). The language subtag, when it is one of the 14.
+  // 2 (continued). The language subtag, when it is one of the 15.
   if (isSupportedLanguage(language)) return language;
 
   // 5. Unsupported → English.

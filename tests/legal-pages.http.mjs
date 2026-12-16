@@ -76,7 +76,7 @@ test("unregistered app policies return 404", async () => {
 // Localised legal documents: App Store Connect asks for a privacy/terms URL per
 // language, so every supported locale emits `/nemesis-go/<lng>/<doc>/`.
 // Check every locale against the Markdown source that generated it.
-const locales = ["ar", "de", "es", "fr", "it", "ja", "kk", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
+const locales = ["ar", "de", "es", "fr", "it", "ja", "kk", "ko", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
 const kinds = ["privacy", "terms"];
 const sourceTitle = (lng, kind) =>
   /^# (.+)$/m.exec(readFileSync(`src/legal/nemesis-go/${lng}/${kind}.md`, "utf8"))[1];
@@ -147,7 +147,8 @@ test("Arabic legal pages render RTL; other locales carry no dir attribute", asyn
       arDom.window.close();
     }
     // Non-Arabic locales (and the canonical EN pages) carry no dir attribute.
-    for (const lng of ["de", "en"]) {
+    // Korean is LTR, so it belongs in this sample.
+    for (const lng of ["de", "ko", "en"]) {
       const path = lng === "en" ? `/nemesis-go/${kind}/` : `/nemesis-go/${lng}/${kind}/`;
       const res = await fetch(origin + path);
       const dom = new JSDOM(await res.text());
@@ -291,6 +292,21 @@ const websitePolicies = [
   { path: "/terms/", title: "Inferenco Website Terms of Use", related: "/privacy/", copy: "These terms apply to the public website" },
 ];
 
+// The website policies are localized for `ko` only, in the suffix shape
+// (`/privacy/ko/`). Every other site locale keeps the English canonical pair,
+// which is what `WEBSITE_POLICY_LOCALES` in src/i18n/index.ts encodes.
+const websitePolicyLocales = [
+  {
+    lng: "ko",
+    privacyTitle: "Inferenco 웹사이트 개인정보 처리방침",
+    termsTitle: "Inferenco 웹사이트 이용약관",
+    privacyCopy: "GitHub Pages가 본 사이트를 호스팅합니다.",
+    termsCopy: "본 약관은",
+    privacyRelatedLabel: "이용약관",
+    termsRelatedLabel: "개인정보 처리방침",
+  },
+];
+
 for (const { path, title, related, copy } of websitePolicies) {
   test(`${path} serves the website policy and redirects the slashless URL`, async () => {
     const redirect = await fetch(origin + path.slice(0, -1) + "?source=footer", { redirect: "manual" });
@@ -314,3 +330,74 @@ for (const { path, title, related, copy } of websitePolicies) {
     }
   });
 }
+
+for (const locale of websitePolicyLocales) {
+  const { lng } = locale;
+  const docs = [
+    { doc: "privacy", title: locale.privacyTitle, copy: locale.privacyCopy, relatedLabel: locale.privacyRelatedLabel },
+    { doc: "terms", title: locale.termsTitle, copy: locale.termsCopy, relatedLabel: locale.termsRelatedLabel },
+  ];
+  for (const { doc, title, copy, relatedLabel } of docs) {
+    const other = doc === "privacy" ? "terms" : "privacy";
+    const path = `/${doc}/${lng}/`;
+
+    test(`${path} serves the ${lng} website policy`, async () => {
+      for (const url of [path.slice(0, -1), path]) {
+        const redirect = await fetch(origin + url + "?source=footer", { redirect: "manual" });
+        if (!url.endsWith("/")) {
+          assert.equal(redirect.status, 301, url);
+          assert.equal(redirect.headers.get("location"), url + "/" + "?source=footer");
+        }
+
+        const response = await fetch(origin + url);
+        assert.equal(response.status, 200, url);
+        assert.match(response.headers.get("content-type"), /^text\/html\b/);
+        const dom = new JSDOM(await response.text());
+        try {
+          const { document } = dom.window;
+          const article = document.querySelector("main article");
+          assert.equal(document.documentElement.lang, lng, url);
+          // Korean is LTR: no dir attribute is emitted.
+          assert.equal(document.documentElement.getAttribute("dir"), null, url);
+          assert.equal(document.title, title);
+          assert.equal(article.querySelector("h1").textContent, title);
+          assert.ok(article.textContent.includes(copy), url);
+          assert.equal(
+            document.querySelector('link[rel="canonical"]').href,
+            `https://inferenco.com${path}`,
+          );
+
+          // Legal pages carry the "English prevails" machine-translation note.
+          const note = article.querySelector("blockquote");
+          assert.ok(note, `${url} missing translation note`);
+          assert.ok(note.textContent.includes("영어 원본"), `${url} note lost the prevails clause`);
+
+          // The body is translated, not a copy of the English text.
+          assert.ok(!article.textContent.includes("GitHub Pages hosts this site."));
+
+          // Related nav: the sibling in this language, then the English canonical.
+          const navigation = document.querySelector(".legal-related");
+          const related = [...navigation.querySelectorAll("a")];
+          assert.deepEqual(
+            related.map((a) => a.getAttribute("href")),
+            [`/${other}/${lng}/`, `/${other}/`],
+            url,
+          );
+          assert.equal(related[0].textContent, relatedLabel);
+          assert.ok(related[1].textContent.startsWith(relatedLabel), url);
+          assert.notEqual(related[1].textContent, relatedLabel);
+          assert.notEqual(navigation.getAttribute("aria-label"), "Related legal page");
+        } finally {
+          dom.window.close();
+        }
+      }
+    });
+  }
+}
+
+test("unregistered website policy locales return 404", async () => {
+  for (const path of ["/privacy/de/", "/privacy/ja/", "/terms/de/", "/privacy/xx/", "/terms/pt/"]) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 404, path);
+  }
+});

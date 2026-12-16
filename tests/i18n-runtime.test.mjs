@@ -192,3 +192,42 @@ test("supportUrl builds per-locale support URLs with an EN fallback", async () =
   await i18n.changeLanguage("xx");
   assert.equal(mod.supportUrl(), "/support/");
 });
+
+test("websitePolicyUrl localizes only the scoped website locales", async () => {
+  stubBrowser({ languages: ["en"] });
+  const mod = await vite.ssrLoadModule("/src/i18n/index.ts?website-policy");
+  const i18n = mod.default;
+  await mod.initI18n();
+
+  // EN keeps the canonical root-level pair.
+  assert.equal(mod.websitePolicyUrl("privacy"), "/privacy/");
+  assert.equal(mod.websitePolicyUrl("terms"), "/terms/");
+  assert.equal(mod.websitePolicyHrefLang("privacy"), "en");
+
+  // Korean is the only website-policy locale today: suffix shape, own hreflang.
+  await mod.setLanguage("ko");
+  assert.equal(mod.websitePolicyUrl("privacy"), "/privacy/ko/");
+  assert.equal(mod.websitePolicyUrl("terms"), "/terms/ko/");
+  assert.equal(mod.websitePolicyHrefLang("privacy"), "ko");
+  assert.equal(mod.websitePolicyHrefLang("terms"), "ko");
+
+  // A supported locale WITHOUT a translated website policy stays on EN, even
+  // though its Nemesis Go legal pages and support page are localized.
+  await mod.setLanguage("ar");
+  assert.equal(mod.websitePolicyUrl("privacy"), "/privacy/");
+  assert.equal(mod.websitePolicyHrefLang("privacy"), "en");
+  assert.equal(mod.nemesisLegalUrl("privacy"), "/nemesis-go/ar/privacy/");
+  assert.equal(mod.supportUrl(), "/support/ar/");
+
+  await mod.setLanguage("de");
+  assert.equal(mod.websitePolicyUrl("terms"), "/terms/");
+  assert.equal(mod.websitePolicyHrefLang("terms"), "en");
+
+  // An unknown resolution falls back to the canonical pair.
+  await i18n.changeLanguage("xx");
+  assert.equal(mod.websitePolicyUrl("privacy"), "/privacy/");
+  assert.equal(mod.websitePolicyHrefLang("privacy"), "en");
+
+  // The scoping list is the single source of truth the build mirrors.
+  assert.deepEqual([...mod.WEBSITE_POLICY_LOCALES], ["ko"]);
+});

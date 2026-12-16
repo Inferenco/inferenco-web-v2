@@ -162,6 +162,10 @@ test("the sitemap covers published routes and the robots directive points to it"
     for (const path of [
       ...staticRoutes.keys(), "/blogs/a-first-article/", "/blogs/a-second-article/",
       "/support/", "/support/ar/", "/privacy/", "/terms/", "/nemesis-go/ar/privacy/",
+      // Korean additions: the forced Nemesis Go/support locale pages and the
+      // two suffix-shaped website policy variants.
+      "/support/ko/", "/nemesis-go/ko/privacy/", "/nemesis-go/ko/terms/",
+      "/privacy/ko/", "/terms/ko/",
     ]) {
       if (NOINDEX_ROUTES.includes(path)) continue;
       assert.ok(urls.includes(site + path), path);
@@ -182,7 +186,10 @@ test("the sitemap covers published routes and the robots directive points to it"
 });
 
 test("existing redirects and verification files remain available while missing routes return 404", async () => {
-  for (const path of ["/games-and-apps", "/blogs", "/blogs/a-first-article", "/docs", "/utility-apps"]) {
+  for (const path of [
+    "/games-and-apps", "/blogs", "/blogs/a-first-article", "/docs", "/utility-apps",
+    "/privacy/ko", "/terms/ko",
+  ]) {
     const response = await fetch(origin + path + "?source=direct", { redirect: "manual" });
     assert.equal(response.status, 301, path);
     assert.equal(response.headers.get("Location"), path + "/?source=direct");
@@ -202,7 +209,10 @@ test("existing redirects and verification files remain available while missing r
     missing.window.close();
   }
 
-  for (const path of ["/app-ads.txt", "/support/ar/", "/nemesis-go/ar/terms/"]) {
+  for (const path of [
+    "/app-ads.txt", "/support/ar/", "/nemesis-go/ar/terms/",
+    "/support/ko/", "/nemesis-go/ko/terms/", "/privacy/ko/", "/terms/ko/",
+  ]) {
     assert.equal((await fetch(origin + path)).status, 200, path);
   }
 });

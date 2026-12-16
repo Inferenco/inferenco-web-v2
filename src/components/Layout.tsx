@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { supportUrl } from "../i18n";
+import { supportUrl, websitePolicyHrefLang, websitePolicyUrl } from "../i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import { canonicalPath, notFoundMetadata, siteMetadata } from "../site/metadata";
 import { pageFavicon } from "../data/productPresentation";
@@ -160,8 +160,8 @@ function StudioFooter() {
           <Link to="/docs/">{t("footer.documentation")}</Link>
           <Link to="/blogs/">{t("footer.blog")}</Link>
           <a href={supportUrl()}>{t("footer.support")}</a>
-          <a href="/privacy/" hrefLang="en">{t("footer.websitePrivacy")}</a>
-          <a href="/terms/" hrefLang="en">{t("footer.websiteTerms")}</a>
+          <a href={websitePolicyUrl("privacy")} hrefLang={websitePolicyHrefLang("privacy")}>{t("footer.websitePrivacy")}</a>
+          <a href={websitePolicyUrl("terms")} hrefLang={websitePolicyHrefLang("terms")}>{t("footer.websiteTerms")}</a>
         </div>
         <div className="studio-footer-links">
           <h2>{t("footer.contactColumn")}</h2>

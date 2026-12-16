@@ -138,7 +138,7 @@ are simply not reachable while every product has `web: null`.
 
 The footer social bar lists exactly five networks: Bluesky, Threads, YouTube,
 Pinterest and Facebook. The URLs live in `socialLinks` in
-`src/components/Layout.tsx` and the labels in `chrome.social` in the 14 locale
+`src/components/Layout.tsx` and the labels in `chrome.social` in the 15 locale
 catalogues, where all five names are identical:
 
 | Network | URL |
