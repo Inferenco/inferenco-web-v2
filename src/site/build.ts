@@ -5,6 +5,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Plugin } from "vite";
 import { peerpushListing } from "../data/peerpushListings";
+import { ipipBadge } from "../data/ipipBadges";
 import {
   canonicalPath,
   defaultShareImage,
@@ -33,14 +34,52 @@ function productSlug(path: string | null): string | null {
   return match ? match[1] : null;
 }
 
-/** The static "Listed on PeerPush" anchor for a listed product page. */
+/**
+ * The static directory row for a listed product page: the iPip badge (Sound
+ * Flipper only) and the small "Listed on PeerPush" anchor.
+ *
+ * Both are plain, visible links in the HTML the server sends, so a checker that
+ * does not run JavaScript finds them — iPip reads the served page before it
+ * opens a browser. src/main.tsx removes this seed before the first paint and
+ * the app renders its own copies.
+ */
 function listingSeed(path: string | null): string {
   const slug = productSlug(path);
   const href = slug ? peerpushListing(slug) : undefined;
   if (!href) return "";
+  const badge = slug ? ipipBadge(slug) : undefined;
 
   return renderToStaticMarkup(
     createElement("div", { className: "studio-container studio-listing", "data-peerpush-listing": "" },
+      badge
+        ? createElement("a",
+            {
+              className: "ipip-badge",
+              href: badge.href,
+              target: "_blank",
+              rel: "noopener",
+              "data-ipip-badge": "",
+            },
+            createElement("img", {
+              className: "ipip-badge-image ipip-badge-image--dark",
+              src: badge.imageDark,
+              alt: "Sound Flipper on iPip",
+              width: 220,
+              height: 56,
+              loading: "lazy",
+              decoding: "async",
+            }),
+            createElement("img", {
+              className: "ipip-badge-image ipip-badge-image--light",
+              src: badge.image,
+              alt: "Sound Flipper on iPip",
+              width: 220,
+              height: 56,
+              loading: "lazy",
+              decoding: "async",
+            }),
+          )
+        : null,
       createElement("p", null,
         createElement("a", { href, target: "_blank", rel: "noopener" }, "Listed on PeerPush"),
       ),

@@ -1,3 +1,5 @@
+import { ipipBadge } from "../data/ipipBadges";
+
 /**
  * The iPip badge for the Sound Flipper product page.
  *
@@ -5,21 +7,20 @@
  * class toggles them (see the .ipip-badge-image rules in src/studio.css).
  * The badge belongs to Sound Flipper alone — every other product renders nothing.
  */
-const IPIP_BADGES = new Set(["sound-flipper"]);
-
 export default function IpipBadge({ slug }: { slug: string }) {
-  if (!IPIP_BADGES.has(slug)) return null;
+  const badge = ipipBadge(slug);
+  if (!badge) return null;
 
   return (
     <a
       className="ipip-badge"
-      href={`https://ipip.fyi/apps/${slug}?ref=badge`}
+      href={badge.href}
       target="_blank"
       rel="noopener"
     >
       <img
         className="ipip-badge-image ipip-badge-image--dark"
-        src={`https://ipip.fyi/badge/${slug}.svg?theme=dark`}
+        src={badge.imageDark}
         alt="Sound Flipper on iPip"
         width={220}
         height={56}
@@ -28,7 +29,7 @@ export default function IpipBadge({ slug }: { slug: string }) {
       />
       <img
         className="ipip-badge-image ipip-badge-image--light"
-        src={`https://ipip.fyi/badge/${slug}.svg`}
+        src={badge.image}
         alt="Sound Flipper on iPip"
         width={220}
         height={56}

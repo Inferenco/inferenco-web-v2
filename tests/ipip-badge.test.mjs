@@ -5,18 +5,22 @@ import assert from "node:assert/strict";
 const badge = readFileSync("src/components/IpipBadge.tsx", "utf8");
 const listing = readFileSync("src/components/PeerPushListing.tsx", "utf8");
 const studio = readFileSync("src/studio.css", "utf8");
+const badgeData = readFileSync("src/data/ipipBadges.ts", "utf8");
+const siteBuild = readFileSync("src/site/build.ts", "utf8");
+const main = readFileSync("src/main.tsx", "utf8");
 
 const localeFiles = readdirSync("src/i18n/locales").filter((name) => name.endsWith(".json"));
 
 test("the iPip badge is gated to the Sound Flipper slug alone", () => {
-  assert.match(badge, /new Set\(\["sound-flipper"\]\)/);
-  assert.doesNotMatch(badge, /nemesis-go|resize-and-compress/);
+  assert.match(badgeData, /new Set\(\["sound-flipper"\]\)/);
+  assert.doesNotMatch(badgeData, /nemesis-go|resize-and-compress/);
 });
 
 test("both theme variants and the href template are present", () => {
-  assert.match(badge, /badge\/\$\{slug\}\.svg\?theme=dark/);
-  assert.match(badge, /badge\/\$\{slug\}\.svg`/);
-  assert.match(badge, /https:\/\/ipip\.fyi\/apps\/\$\{slug\}\?ref=badge/);
+  assert.match(badgeData, /badge\/\$\{slug\}\.svg\?theme=dark/);
+  assert.match(badgeData, /badge\/\$\{slug\}\.svg`/);
+  assert.match(badgeData, /https:\/\/ipip\.fyi\/apps\/\$\{slug\}\?ref=badge/);
+  assert.match(badge, /from "\.\.\/data\/ipipBadges"/);
 });
 
 test("the snippet attributes ship verbatim", () => {
@@ -62,4 +66,35 @@ test("no locale catalogue carries the iPip badge text", () => {
     assert.doesNotMatch(content, /ipip/i, name);
     assert.doesNotMatch(content, /Sound Flipper on iPip/, name);
   }
+});
+
+test("the build seeds the same anchor into the Sound Flipper document", () => {
+  assert.match(siteBuild, /import \{ ipipBadge \} from "\.\.\/data\/ipipBadges"/);
+  const seed = siteBuild.match(/function listingSeed[\s\S]*?\n}\n/)?.[0] ?? "";
+  assert.ok(seed.length > 0, "listingSeed must be extractable from build.ts");
+  assert.match(seed, /ipipBadge\(slug\)/);
+  assert.match(seed, /"data-ipip-badge": ""/);
+  assert.match(seed, /className: "ipip-badge"/);
+  assert.match(seed, /ipip-badge-image ipip-badge-image--dark/);
+  assert.match(seed, /ipip-badge-image ipip-badge-image--light/);
+  assert.match(seed, /alt: "Sound Flipper on iPip"/);
+  assert.match(seed, /width: 220/);
+  assert.match(seed, /height: 56/);
+});
+
+test("the seeded badge is a plain visible link", () => {
+  const seed = siteBuild.match(/function listingSeed[\s\S]*?\n}\n/)?.[0] ?? "";
+  assert.ok(seed.length > 0, "listingSeed must be extractable from build.ts");
+  assert.doesNotMatch(seed, /\bhidden\b|aria-hidden|display\s*:|opacity\s*:|visibility\s*:/i);
+  assert.doesNotMatch(seed, /nofollow|ugc|sponsored/i);
+});
+
+test("the component carries no seed marker and the app drops the seeded row", () => {
+  assert.doesNotMatch(badge, /data-ipip-badge/);
+  assert.ok(
+    main.includes("querySelectorAll('[data-peerpush-listing]')"),
+    "main.tsx must remove the seeded row before the first paint",
+  );
+  const replaces = siteBuild.match(/source\.replace\(ROOT_CONTAINER/g) ?? [];
+  assert.equal(replaces.length, 1, "the root container must be replaced exactly once");
 });
