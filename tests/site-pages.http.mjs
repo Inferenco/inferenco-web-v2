@@ -292,3 +292,34 @@ test("product documents serve their own favicon and home serves the studio favic
     }
   }
 });
+
+test("the iPip badge is crawlable on the Sound Flipper page and absent everywhere else", async () => {
+  const dom = await html("/games-and-apps/sound-flipper/");
+  try {
+    const { document } = dom.window;
+    const anchors = [...document.querySelectorAll('a[href^="https://ipip.fyi/"]')];
+    assert.equal(anchors.length, 1);
+    const anchor = anchors[0];
+    assert.equal(anchor.getAttribute("href"), "https://ipip.fyi/apps/sound-flipper?ref=badge");
+    assert.equal(anchor.getAttribute("target"), "_blank");
+    assert.equal(anchor.getAttribute("rel"), "noopener");
+    assert.equal(anchor.hasAttribute("hidden"), false);
+    assert.equal(anchor.getAttribute("aria-hidden"), null);
+    assert.equal(anchor.getAttribute("style"), null);
+    for (let node = anchor; node; node = node.parentElement) {
+      assert.equal(node.hasAttribute("hidden"), false);
+      assert.equal(node.getAttribute("aria-hidden"), null);
+    }
+    const images = [...anchor.querySelectorAll("img")];
+    assert.equal(images.length, 2);
+    assert.equal(images[0].getAttribute("src"), "https://ipip.fyi/badge/sound-flipper.svg?theme=dark");
+    assert.equal(images[1].getAttribute("src"), "https://ipip.fyi/badge/sound-flipper.svg");
+    for (const image of images) assert.equal(image.getAttribute("alt"), "Sound Flipper on iPip");
+  } finally {
+    dom.window.close();
+  }
+  for (const path of ["/", "/games-and-apps/", "/games-and-apps/nemesis-go/", "/games-and-apps/resize-and-compress/", "/docs/", "/blogs/"]) {
+    const source = await raw(path);
+    assert.doesNotMatch(source, /ipip\.fyi/i, path);
+  }
+});

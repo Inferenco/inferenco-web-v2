@@ -5,9 +5,10 @@ import { markInternalSession } from './analytics/internalTraffic'
 import './index.css'
 import App from './App.tsx'
 
-// The static build seeds a crawlable PeerPush link into the HTML of mapped
-// product pages. The app renders its own copy of that link, so drop the seed
-// before the first paint.
+// The static build seeds the directory row into the HTML of the mapped product
+// pages — the "Listed on PeerPush" link and the Sound Flipper iPip badge — so a
+// checker that does not run JavaScript finds them. The app renders its own
+// copies, so drop the seed before the first paint.
 document.querySelectorAll('[data-peerpush-listing]').forEach((node) => node.remove())
 
 // Tag internal visits (?internal=1) in the analytics session and clean the
