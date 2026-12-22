@@ -2,8 +2,8 @@ import { peerpushListing } from "../data/peerpushListings";
 import IpipBadge from "./IpipBadge";
 
 /**
- * The foot-of-page row for a product detail page: the iPip badge (Sound Flipper
- * only) sits to the left of the small "Listed on PeerPush" note.
+ * The foot-of-page row for a product detail page: the iPip badge sits to the
+ * left of the small "Listed on PeerPush" note.
  * It renders nothing for a product without a verified listing.
  */
 export default function PeerPushListing({ slug }: { slug: string }) {

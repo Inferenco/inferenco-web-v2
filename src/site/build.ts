@@ -35,8 +35,9 @@ function productSlug(path: string | null): string | null {
 }
 
 /**
- * The static directory row for a listed product page: the iPip badge (Sound
- * Flipper only) and the small "Listed on PeerPush" anchor.
+ * The static directory row for a listed product page: the iPip badge (on the
+ * gated product pages — Sound Flipper and Nemesis Go) and the small
+ * "Listed on PeerPush" anchor.
  *
  * Both are plain, visible links in the HTML the server sends, so a checker that
  * does not run JavaScript finds them — iPip reads the served page before it
@@ -63,7 +64,7 @@ function listingSeed(path: string | null): string {
             createElement("img", {
               className: "ipip-badge-image ipip-badge-image--dark",
               src: badge.imageDark,
-              alt: "Sound Flipper on iPip",
+              alt: badge.alt,
               width: 220,
               height: 56,
               loading: "lazy",
@@ -72,7 +73,7 @@ function listingSeed(path: string | null): string {
             createElement("img", {
               className: "ipip-badge-image ipip-badge-image--light",
               src: badge.image,
-              alt: "Sound Flipper on iPip",
+              alt: badge.alt,
               width: 220,
               height: 56,
               loading: "lazy",

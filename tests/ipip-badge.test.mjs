@@ -11,9 +11,11 @@ const main = readFileSync("src/main.tsx", "utf8");
 
 const localeFiles = readdirSync("src/i18n/locales").filter((name) => name.endsWith(".json"));
 
-test("the iPip badge is gated to the Sound Flipper slug alone", () => {
-  assert.match(badgeData, /new Set\(\["sound-flipper"\]\)/);
-  assert.doesNotMatch(badgeData, /nemesis-go|resize-and-compress/);
+test("the iPip badge is gated to the two listed product slugs", () => {
+  assert.match(badgeData, /new Set\(\["sound-flipper", "nemesis-go"\]\)/);
+  assert.doesNotMatch(badgeData, /resize-and-compress/);
+  assert.match(badgeData, /"sound-flipper": "Sound Flipper on iPip"/);
+  assert.match(badgeData, /"nemesis-go": "Nemesis Go on iPip"/);
 });
 
 test("both theme variants and the href template are present", () => {
@@ -24,8 +26,9 @@ test("both theme variants and the href template are present", () => {
 });
 
 test("the snippet attributes ship verbatim", () => {
-  const alts = badge.match(/alt="Sound Flipper on iPip"/g) ?? [];
+  const alts = badge.match(/alt={badge.alt}/g) ?? [];
   assert.equal(alts.length, 2);
+  assert.doesNotMatch(badge, /Sound Flipper on iPip|Nemesis Go on iPip/);
   assert.match(badge, /width=\{220\}/);
   assert.match(badge, /height=\{56\}/);
   assert.match(badge, /loading="lazy"/);
@@ -65,10 +68,11 @@ test("no locale catalogue carries the iPip badge text", () => {
     const content = readFileSync("src/i18n/locales/" + name, "utf8");
     assert.doesNotMatch(content, /ipip/i, name);
     assert.doesNotMatch(content, /Sound Flipper on iPip/, name);
+    assert.doesNotMatch(content, /Nemesis Go on iPip/, name);
   }
 });
 
-test("the build seeds the same anchor into the Sound Flipper document", () => {
+test("the build seeds the same anchor into the mapped product documents", () => {
   assert.match(siteBuild, /import \{ ipipBadge \} from "\.\.\/data\/ipipBadges"/);
   const seed = siteBuild.match(/function listingSeed[\s\S]*?\n}\n/)?.[0] ?? "";
   assert.ok(seed.length > 0, "listingSeed must be extractable from build.ts");
@@ -77,7 +81,8 @@ test("the build seeds the same anchor into the Sound Flipper document", () => {
   assert.match(seed, /className: "ipip-badge"/);
   assert.match(seed, /ipip-badge-image ipip-badge-image--dark/);
   assert.match(seed, /ipip-badge-image ipip-badge-image--light/);
-  assert.match(seed, /alt: "Sound Flipper on iPip"/);
+  const seedAlts = seed.match(/alt: badge.alt/g) ?? [];
+  assert.equal(seedAlts.length, 2);
   assert.match(seed, /width: 220/);
   assert.match(seed, /height: 56/);
 });
