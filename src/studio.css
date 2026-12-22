@@ -115,6 +115,10 @@ html.light .studio-page {
 
 /* Small, muted "Listed on PeerPush" note at the foot of a product page. */
 .studio-listing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(.85rem, 1.8vw, 1.5rem);
   padding-block: 0 clamp(1.25rem, 2.5vw, 2.25rem);
   color: var(--studio-muted);
   font-size: .85rem;
@@ -138,6 +142,17 @@ html.light .studio-listing p {
 .studio-listing a:focus-visible {
   color: var(--studio-accent);
 }
+
+/* The iPip badge beside the listing link. iPip ships one SVG per theme, so
+   both images render and the html.light class toggles them. */
+.ipip-badge-image { inline-size: 220px; block-size: 56px; }
+.ipip-badge-image--light { display: none; }
+html.light .ipip-badge-image--dark { display: none; }
+html.light .ipip-badge-image--light { display: inline-block; }
+.studio-listing .ipip-badge { text-decoration: none; line-height: 0; }
+/* The row is an English island (the link text is an untranslated literal), so it
+   keeps its physical order under RTL instead of mirroring: badge on the left. */
+html[dir="rtl"] .studio-listing { flex-direction: row-reverse; }
 
 .studio-product-intro { display: grid; gap: clamp(.7rem, 1.45vw, 1.35rem); }
 
