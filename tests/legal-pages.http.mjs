@@ -66,8 +66,33 @@ for (const { path, title, copy, related } of pages) {
   });
 }
 
+test("Balltingo has a shared Android and iOS privacy page with its own icon and a support link", async () => {
+  const path = "/balltingo/privacy/";
+  const response = await fetch(origin + path);
+  assert.equal(response.status, 200);
+  const dom = new JSDOM(await response.text());
+  try {
+    const { document } = dom.window;
+    assert.equal(document.title, "Balltingo Privacy Policy");
+    assert.equal(document.querySelector('link[rel="canonical"]').href, "https://inferenco.com" + path);
+    const icon = "/img/app-icons/balltingo.webp";
+    assert.equal(document.querySelector('link[rel="icon"]').getAttribute("href"), icon);
+    assert.equal(document.querySelector("article img").getAttribute("src"), icon);
+    assert.equal((await fetch(origin + icon)).status, 200);
+    assert.ok(document.querySelector('article a[href="mailto:singularityshift@inferenco.com"]'));
+    assert.ok(document.querySelector('article a[href="mailto:spielcrypto@inferenco.com"]'));
+    const article = document.querySelector("article");
+    assert.ok(article.textContent.includes("Balltingo for iOS does not show ads"));
+    assert.ok(article.textContent.includes("Android ads and privacy choices"));
+    assert.ok(article.textContent.includes("Privacy options"));
+    assert.deepEqual([...document.querySelectorAll(".legal-related a")].map(a => a.getAttribute("href")), ["/support/"]);
+  } finally {
+    dom.window.close();
+  }
+});
+
 test("unregistered app policies return 404", async () => {
-  for (const path of ["/unregistered-app/privacy", "/unregistered-app/terms", "/nemesis-go/cookies"]) {
+  for (const path of ["/balltingo/terms/", "/balltingo/xx/privacy/", "/balltingo/ko/terms/", "/unregistered-app/privacy", "/unregistered-app/terms", "/nemesis-go/cookies"]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 404, path);
   }
@@ -78,6 +103,38 @@ test("unregistered app policies return 404", async () => {
 // Check every locale against the Markdown source that generated it.
 const locales = ["ar", "de", "es", "fr", "it", "ja", "kk", "ko", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
 const kinds = ["privacy", "terms"];
+
+const balltingoPaths = new Map([["en", "/balltingo/privacy/"],
+  ...locales.map(lng => [lng, `/balltingo/${lng}/privacy/`]),
+]);
+
+test("Balltingo policy language links and alternate URLs cover every locale", async () => {
+  for (const [lang, path] of balltingoPaths) {
+    const response = await fetch(origin + path);
+    assert.equal(response.status, 200, path);
+    const dom = new JSDOM(await response.text());
+    try {
+      const { document } = dom.window;
+      assert.equal(document.documentElement.lang, lang);
+      assert.equal(document.documentElement.getAttribute("dir"), lang === "ar" ? "rtl" : null);
+      assert.equal(document.querySelector('link[rel="canonical"]').href, "https://inferenco.com" + path);
+      const links = [...document.querySelectorAll(".legal-languages a")];
+      assert.deepEqual(links.map(a => [a.lang, a.getAttribute("href")]), [...balltingoPaths]);
+      assert.equal(document.querySelector(".legal-languages [aria-current=page]").lang, lang);
+      const alternates = [...document.querySelectorAll('link[rel="alternate"]')];
+      assert.deepEqual(alternates.map(a => [a.hreflang, a.href]),
+        [...balltingoPaths].map(([code, url]) => [code, "https://inferenco.com" + url]));
+      if (lang === "en") continue;
+      const source = readFileSync(`src/legal/balltingo/${lang}/privacy.md`, "utf8");
+      assert.equal(document.title, source.split("\n")[0].slice(2));
+      assert.equal(document.querySelector(".legal-related a").getAttribute("href"), `/support/${lang}/`);
+      assert.ok(document.querySelector('article a[href="mailto:singularityshift@inferenco.com"]'));
+      assert.ok(document.querySelector('article a[href="mailto:spielcrypto@inferenco.com"]'));
+    } finally {
+      dom.window.close();
+    }
+  }
+});
 const sourceTitle = (lng, kind) =>
   /^# (.+)$/m.exec(readFileSync(`src/legal/nemesis-go/${lng}/${kind}.md`, "utf8"))[1];
 

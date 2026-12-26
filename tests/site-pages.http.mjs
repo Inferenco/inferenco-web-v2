@@ -161,7 +161,8 @@ test("the sitemap covers published routes and the robots directive points to it"
     const urls = [...dom.window.document.querySelectorAll("loc")].map((loc) => loc.textContent);
     for (const path of [
       ...staticRoutes.keys(), "/blogs/a-first-article/", "/blogs/a-second-article/",
-      "/support/", "/support/ar/", "/privacy/", "/terms/", "/nemesis-go/ar/privacy/",
+      "/support/", "/support/ar/", "/balltingo/privacy/", "/privacy/", "/terms/", "/nemesis-go/ar/privacy/",
+      "/balltingo/ar/privacy/", "/balltingo/ko/privacy/", "/balltingo/pt-BR/privacy/", "/balltingo/pt-PT/privacy/",
       // Korean additions: the forced Nemesis Go/support locale pages and the
       // two suffix-shaped website policy variants.
       "/support/ko/", "/nemesis-go/ko/privacy/", "/nemesis-go/ko/terms/",
