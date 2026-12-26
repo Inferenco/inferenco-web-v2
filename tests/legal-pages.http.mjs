@@ -66,7 +66,7 @@ for (const { path, title, copy, related } of pages) {
   });
 }
 
-test("Balltingo has an Android privacy page with its own icon and a support link", async () => {
+test("Balltingo has a shared Android and iOS privacy page with its own icon and a support link", async () => {
   const path = "/balltingo/privacy/";
   const response = await fetch(origin + path);
   assert.equal(response.status, 200);
@@ -80,7 +80,11 @@ test("Balltingo has an Android privacy page with its own icon and a support link
     assert.equal(document.querySelector("article img").getAttribute("src"), icon);
     assert.equal((await fetch(origin + icon)).status, 200);
     assert.ok(document.querySelector('article a[href="mailto:singularityshift@inferenco.com"]'));
-    assert.ok(document.querySelector("article").textContent.includes("Privacy options"));
+    assert.ok(document.querySelector('article a[href="mailto:spielcrypto@inferenco.com"]'));
+    const article = document.querySelector("article");
+    assert.ok(article.textContent.includes("Balltingo for iOS does not show ads"));
+    assert.ok(article.textContent.includes("Android ads and privacy choices"));
+    assert.ok(article.textContent.includes("Privacy options"));
     assert.deepEqual([...document.querySelectorAll(".legal-related a")].map(a => a.getAttribute("href")), ["/support/"]);
   } finally {
     dom.window.close();
