@@ -1,4 +1,5 @@
 import { productIcon, productPresentation } from "../data/productPresentation";
+import { LANGUAGE_ENDONYMS, SUPPORTED_LANGUAGES } from "../i18n/languages";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createElement } from "react";
@@ -10,7 +11,7 @@ export const legalTemplate = "src/legal/page.html";
 
 // Apps with a full translated privacy/terms pair use the site's locale set.
 const localizedApps = [productPresentation.nemesis.slug];
-// English privacy-only pages link to support until a terms page is available.
+// Privacy-only pages link to support until a terms page is available.
 const privacyOnlyApps = ["balltingo"];
 const documents = ["privacy", "terms"] as const;
 const labels = { privacy: "Privacy Policy", terms: "Terms of Use" };
@@ -86,6 +87,7 @@ type LegalPage = {
   related: { path: string; label: string }[];
   relatedLabel?: string;
   icon?: string;
+  translations?: { lang: string; path: string; label: string }[];
 };
 
 /** Related-nav labels for the support page's two links, per locale. */
@@ -104,6 +106,24 @@ const supportRelatedLabels: Readonly<Record<string, { apps: string; home: string
   tr: { apps: "Oyunlar ve uygulamalar", home: "Ana sayfa" },
   uk: { apps: "Ігри та застосунки", home: "Головна" },
   zh: { apps: "游戏和应用", home: "首页" },
+};
+
+const supportLabels = {
+  en: "Support",
+  ar: "الدعم",
+  de: "Support",
+  es: "Soporte",
+  fr: "Assistance",
+  it: "Assistenza",
+  ja: "サポート",
+  kk: "Қолдау",
+  ko: "고객 지원",
+  "pt-BR": "Suporte",
+  "pt-PT": "Apoio",
+  ru: "Поддержка",
+  tr: "Destek",
+  uk: "Підтримка",
+  zh: "支持",
 };
 
 const supportEnglish: LegalPage = {
@@ -167,14 +187,28 @@ const websitePages: LegalPage[] = documents.flatMap((kind): LegalPage[] => {
 
 const pages: LegalPage[] = [
   ...websitePages,
-  ...privacyOnlyApps.map((slug): LegalPage => ({
-    path: `/${slug}/privacy/`,
-    source: `src/legal/${slug}/privacy.md`,
-    lang: "en",
-    icon: productIcon(slug),
-    relatedLabel: "Related pages",
-    related: [{ path: supportEnglish.path, label: "Support" }],
-  })),
+  ...privacyOnlyApps.flatMap((slug) => {
+    const translations = SUPPORTED_LANGUAGES.map((lang) => ({
+      lang,
+      path: lang === "en" ? `/${slug}/privacy/` : `/${slug}/${lang}/privacy/`,
+      label: LANGUAGE_ENDONYMS[lang],
+    }));
+
+    return translations.map(({ lang, path }): LegalPage => ({
+      path,
+      source: lang === "en"
+        ? `src/legal/${slug}/privacy.md`
+        : `src/legal/${slug}/${lang}/privacy.md`,
+      lang,
+      icon: productIcon(slug),
+      translations,
+      relatedLabel: lang === "en" ? "Related pages" : relatedNavigation[lang].label,
+      related: [{
+        path: lang === "en" ? supportEnglish.path : `/support/${lang}/`,
+        label: supportLabels[lang],
+      }],
+    }));
+  }),
   ...localizedApps.flatMap((app) =>
   documents.flatMap((kind) => {
     const other = kind === "privacy" ? "terms" : "privacy";
@@ -214,6 +248,28 @@ function renderPage(template: string, root: string, page: LegalPage) {
 
   const { icon } = page;
   return template
+    .replace("<!-- legal:alternates -->", () =>
+      page.translations?.map(({ lang, path }) =>
+        renderToStaticMarkup(createElement("link", {
+          rel: "alternate", hrefLang: lang, href: `https://inferenco.com${path}`,
+        })),
+      ).join("") ?? "",
+    )
+    .replace("<!-- legal:languages -->", () => {
+      if (!page.translations) return "";
+      const current = page.translations.find(({ lang }) => lang === page.lang);
+      return renderToStaticMarkup(createElement("details", { className: "legal-languages" },
+        createElement("summary", null, current?.label),
+        createElement("ul", null, page.translations.map(({ lang, path, label }) =>
+          createElement("li", { key: lang },
+            createElement("a", {
+              href: path, lang, hrefLang: lang, dir: "auto",
+              "aria-current": lang === page.lang ? "page" : undefined,
+            }, label),
+          ),
+        )),
+      ));
+    })
     .replace("<!-- legal:favicon -->", () =>
       renderToStaticMarkup(createElement("link", { rel: "icon", href: icon ?? "/favicon.ico" })),
     )
