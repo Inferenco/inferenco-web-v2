@@ -8,9 +8,10 @@ import type { Plugin } from "vite";
 
 export const legalTemplate = "src/legal/page.html";
 
-// Each app supplies its own privacy.md and terms.md, including platform
-// publishers, contacts, data handling, ads, and purchases as applicable.
-const apps = ["nemesis-go"];
+// Apps with a full translated privacy/terms pair use the site's locale set.
+const localizedApps = [productPresentation.nemesis.slug];
+// English privacy-only pages link to support until a terms page is available.
+const privacyOnlyApps = ["balltingo"];
 const documents = ["privacy", "terms"] as const;
 const labels = { privacy: "Privacy Policy", terms: "Terms of Use" };
 
@@ -84,6 +85,7 @@ type LegalPage = {
   lang: string;
   related: { path: string; label: string }[];
   relatedLabel?: string;
+  icon?: string;
 };
 
 /** Related-nav labels for the support page's two links, per locale. */
@@ -165,11 +167,20 @@ const websitePages: LegalPage[] = documents.flatMap((kind): LegalPage[] => {
 
 const pages: LegalPage[] = [
   ...websitePages,
-  ...apps.flatMap((app) =>
+  ...privacyOnlyApps.map((slug): LegalPage => ({
+    path: `/${slug}/privacy/`,
+    source: `src/legal/${slug}/privacy.md`,
+    lang: "en",
+    icon: productIcon(slug),
+    relatedLabel: "Related pages",
+    related: [{ path: supportEnglish.path, label: "Support" }],
+  })),
+  ...localizedApps.flatMap((app) =>
   documents.flatMap((kind) => {
     const other = kind === "privacy" ? "terms" : "privacy";
     const english: LegalPage = {
       path: `/${app}/${kind}/`,
+      icon: productIcon(app),
       source: `src/legal/${app}/${kind}.md`,
       lang: "en",
       related: [{ path: `/${app}/${other}/`, label: labels[other] }],
@@ -177,6 +188,7 @@ const pages: LegalPage[] = [
 
     const localized = Object.entries(localeTags).map(([lng, tag]): LegalPage => ({
       path: `/${app}/${lng}/${kind}/`,
+      icon: productIcon(app),
       source: `src/legal/${app}/${lng}/${kind}.md`,
       lang: tag,
       relatedLabel: relatedNavigation[lng].label,
@@ -200,7 +212,7 @@ function renderPage(template: string, root: string, page: LegalPage) {
   const title = /^# (.+)/.exec(markdown)?.[1];
   if (!title) throw new Error(`Missing legal page title in ${page.source}`);
 
-  const icon = page.path.startsWith("/nemesis-go/") ? productIcon(productPresentation.nemesis.slug) : null;
+  const { icon } = page;
   return template
     .replace("<!-- legal:favicon -->", () =>
       renderToStaticMarkup(createElement("link", { rel: "icon", href: icon ?? "/favicon.ico" })),
