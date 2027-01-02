@@ -13,6 +13,37 @@ export const legalTemplate = "src/legal/page.html";
 const localizedApps = [productPresentation.nemesis.slug];
 // Privacy-only pages link to support until a terms page is available.
 const privacyOnlyApps = ["balltingo"];
+
+/**
+ * Extra legal-page locales for privacy-only apps, beyond the site-wide UI set.
+ *
+ * `zh-Hant` is deliberately **not** in `SUPPORTED_LANGUAGES`
+ * (src/i18n/languages.ts): translating the whole site UI into Traditional
+ * Chinese is a separate product decision. App Store Connect nevertheless asks
+ * for a Traditional Chinese privacy URL, so the Balltingo privacy page carries
+ * its own extended locale list, registered here beside `privacyOnlyApps`
+ * instead of `localeTags` — `localeTags` also drives the Nemesis Go legal
+ * pages and the localized support pages, which have no zh-Hant documents.
+ *
+ * zh-Hant has no translated support page, so its related link falls back to
+ * the English `/support/`, labelled with the same "(in English)" suffix the
+ * Nemesis Go pages use for their English sibling document.
+ */
+const privacyOnlyExtraLocales: Readonly<Record<string, {
+  endonym: string;
+  relatedLabel: string;
+  relatedEnglish: string;
+  supportLabel: string;
+  supportPath: string;
+}>> = {
+  "zh-Hant": {
+    endonym: "繁體中文",
+    relatedLabel: "相關頁面",
+    relatedEnglish: "（英語）",
+    supportLabel: "支援",
+    supportPath: "/support/",
+  },
+};
 const documents = ["privacy", "terms"] as const;
 const labels = { privacy: "Privacy Policy", terms: "Terms of Use" };
 
@@ -108,7 +139,7 @@ const supportRelatedLabels: Readonly<Record<string, { apps: string; home: string
   zh: { apps: "游戏和应用", home: "首页" },
 };
 
-const supportLabels = {
+const supportLabels: Readonly<Record<string, string>> = {
   en: "Support",
   ar: "الدعم",
   de: "Support",
@@ -188,26 +219,35 @@ const websitePages: LegalPage[] = documents.flatMap((kind): LegalPage[] => {
 const pages: LegalPage[] = [
   ...websitePages,
   ...privacyOnlyApps.flatMap((slug) => {
-    const translations = SUPPORTED_LANGUAGES.map((lang) => ({
+    const locales = [...SUPPORTED_LANGUAGES, ...Object.keys(privacyOnlyExtraLocales)];
+    const translations = locales.map((lang) => ({
       lang,
       path: lang === "en" ? `/${slug}/privacy/` : `/${slug}/${lang}/privacy/`,
-      label: LANGUAGE_ENDONYMS[lang],
+      label: privacyOnlyExtraLocales[lang]?.endonym
+        ?? LANGUAGE_ENDONYMS[lang as keyof typeof LANGUAGE_ENDONYMS],
     }));
 
-    return translations.map(({ lang, path }): LegalPage => ({
-      path,
-      source: lang === "en"
-        ? `src/legal/${slug}/privacy.md`
-        : `src/legal/${slug}/${lang}/privacy.md`,
-      lang,
-      icon: productIcon(slug),
-      translations,
-      relatedLabel: lang === "en" ? "Related pages" : relatedNavigation[lang].label,
-      related: [{
-        path: lang === "en" ? supportEnglish.path : `/support/${lang}/`,
-        label: supportLabels[lang],
-      }],
-    }));
+    return translations.map(({ lang, path }): LegalPage => {
+      const extra = privacyOnlyExtraLocales[lang];
+      return {
+        path,
+        source: lang === "en"
+          ? `src/legal/${slug}/privacy.md`
+          : `src/legal/${slug}/${lang}/privacy.md`,
+        lang,
+        icon: productIcon(slug),
+        translations,
+        relatedLabel: lang === "en"
+          ? "Related pages"
+          : extra?.relatedLabel ?? relatedNavigation[lang].label,
+        related: [{
+          path: lang === "en" ? supportEnglish.path : extra?.supportPath ?? `/support/${lang}/`,
+          label: lang === "en"
+            ? supportLabels.en
+            : extra ? extra.supportLabel + extra.relatedEnglish : supportLabels[lang],
+        }],
+      };
+    });
   }),
   ...localizedApps.flatMap((app) =>
   documents.flatMap((kind) => {

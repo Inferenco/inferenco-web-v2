@@ -104,8 +104,13 @@ test("unregistered app policies return 404", async () => {
 const locales = ["ar", "de", "es", "fr", "it", "ja", "kk", "ko", "pt-BR", "pt-PT", "ru", "tr", "uk", "zh"];
 const kinds = ["privacy", "terms"];
 
+// zh-Hant is a legal-page-only locale for Balltingo: it is deliberately not in
+// the site-wide SUPPORTED_LANGUAGES (src/i18n/languages.ts), so it is added
+// here on top of `locales`, which drives the Nemesis Go and support pages that
+// have no zh-Hant documents.
+const balltingoLocales = [...locales, "zh-Hant"];
 const balltingoPaths = new Map([["en", "/balltingo/privacy/"],
-  ...locales.map(lng => [lng, `/balltingo/${lng}/privacy/`]),
+  ...balltingoLocales.map(lng => [lng, `/balltingo/${lng}/privacy/`]),
 ]);
 
 test("Balltingo policy language links and alternate URLs cover every locale", async () => {
@@ -127,12 +132,48 @@ test("Balltingo policy language links and alternate URLs cover every locale", as
       if (lang === "en") continue;
       const source = readFileSync(`src/legal/balltingo/${lang}/privacy.md`, "utf8");
       assert.equal(document.title, source.split("\n")[0].slice(2));
-      assert.equal(document.querySelector(".legal-related a").getAttribute("href"), `/support/${lang}/`);
+      // zh-Hant has no translated support page: its related link falls back to
+      // the English /support/, labelled with an "(in English)" suffix.
+      const supportPath = lang === "zh-Hant" ? "/support/" : `/support/${lang}/`;
+      assert.equal(document.querySelector(".legal-related a").getAttribute("href"), supportPath);
       assert.ok(document.querySelector('article a[href="mailto:singularityshift@inferenco.com"]'));
       assert.ok(document.querySelector('article a[href="mailto:spielcrypto@inferenco.com"]'));
     } finally {
       dom.window.close();
     }
+  }
+});
+test("the Balltingo zh-Hant page serves Traditional Chinese content", async () => {
+  const path = "/balltingo/zh-Hant/privacy/";
+  const response = await fetch(origin + path);
+  assert.equal(response.status, 200);
+  const dom = new JSDOM(await response.text());
+  try {
+    const { document } = dom.window;
+    assert.equal(document.documentElement.lang, "zh-Hant");
+    assert.equal(document.documentElement.getAttribute("dir"), null);
+    assert.equal(document.title, "Balltingo 隱私權政策");
+    assert.equal(document.querySelector('link[rel="canonical"]').href, "https://inferenco.com" + path);
+    const article = document.querySelector("article");
+    // Traditional Chinese body: not the English original, not Simplified Chinese.
+    assert.ok(article.textContent.includes("隱私選項"));
+    assert.ok(article.textContent.includes("不顯示廣告"));
+    assert.ok(!article.textContent.includes("This policy takes effect when published"));
+    assert.ok(!article.textContent.includes("隐私选项"));
+    // The consent label keeps the English original in parentheses, like zh.
+    assert.ok(article.textContent.includes("Privacy options"));
+    assert.ok(article.querySelector('a[href="mailto:singularityshift@inferenco.com"]'));
+    assert.ok(article.querySelector('a[href="mailto:spielcrypto@inferenco.com"]'));
+    // Related nav falls back to the English support page, labelled in TC.
+    const related = document.querySelector(".legal-related a");
+    assert.equal(related.getAttribute("href"), "/support/");
+    assert.ok(related.textContent.includes("支援"));
+    // The language picker and the hreflang alternates include zh-Hant.
+    const alternates = [...document.querySelectorAll('link[rel="alternate"]')].map(a => a.hreflang);
+    assert.ok(alternates.includes("zh-Hant"));
+    assert.ok(document.querySelector('.legal-languages a[lang="zh-Hant"]'));
+  } finally {
+    dom.window.close();
   }
 });
 const sourceTitle = (lng, kind) =>
